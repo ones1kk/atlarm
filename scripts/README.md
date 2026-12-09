@@ -84,12 +84,21 @@ Plan task P1-15. Git tags `vX.Y.Z` (SemVer) are the source of the version.
 ## make-icon.swift — generate the app icon
 
 ```sh
-swift scripts/make-icon.swift Support/AppIcon.png
+swift scripts/make-icon.swift [design] [output]
+swift scripts/make-icon.swift classic Support/AppIcon.png
 ```
 
-Draws the generic app icon (a white bell with a red dot on a blue rounded square) as a 1024 px PNG
-using Core Graphics paths only. SF Symbols may not be used in app icons, and the icon must not
-contain Atlassian marks. The output is committed as `Support/AppIcon.png`; rerun this only when the
+Draws the app icon as a 1024 px PNG using Core Graphics paths only. SF Symbols may not be used in
+app icons, and the icon must not contain Atlassian marks or resemble them. `design` picks one of:
+
+| Design | Look |
+|---|---|
+| `classic` (default) | White bell with a red dot on a blue rounded square. The committed icon |
+| `monogram` | Bold "A" standing on a bell rim with a clapper, ringing, on a sunset orange square |
+| `alarm` | Red twin-bell alarm clock on a cream square |
+| `pulse` | Glowing dot sending out notification waves on a graphite square |
+
+`output` defaults to `Support/AppIcon.png`. The output is committed; rerun this only when the
 design changes. `bundle.sh` turns the PNG into `AppIcon.icns`.
 
 ## api-spike.sh — Phase 0 API check
