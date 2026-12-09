@@ -69,6 +69,8 @@ public struct AppNotification: Sendable, Equatable, Identifiable {
     public var path: LinkedObject?
     public var entity: LinkedObject?
     public var category: NotificationCategory
+    /// Nil when neither the structured fields nor the English message rules decide it.
+    public var engagement: Engagement?
     public var actor: NotificationActor
     public var product: Product
     public var group: NotificationGroup
@@ -81,7 +83,7 @@ public struct AppNotification: Sendable, Equatable, Identifiable {
     public init(
         id: String, accountKey: String, message: String, readState: ReadState = .unread, updatedAt: Date,
         type: String = "", url: String? = nil, path: LinkedObject? = nil, entity: LinkedObject? = nil,
-        category: NotificationCategory = .direct, actor: NotificationActor = NotificationActor(),
+        category: NotificationCategory = .direct, engagement: Engagement? = nil, actor: NotificationActor = NotificationActor(),
         product: Product = .atlassian, group: NotificationGroup? = nil, cloudID: String? = nil, order: Int = 0
     ) {
         self.id = id
@@ -94,6 +96,7 @@ public struct AppNotification: Sendable, Equatable, Identifiable {
         self.path = path
         self.entity = entity
         self.category = category
+        self.engagement = engagement
         self.actor = actor
         self.product = product
         self.group = group ?? NotificationGroup(id: id, size: 1)

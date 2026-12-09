@@ -39,6 +39,7 @@ public struct NotificationTransformer: Sendable {
             path: content.path?.first.map(LinkedObject.init),
             entity: content.entity.map(LinkedObject.init),
             category: head.category,
+            engagement: EngagementInference.infer(head),
             actor: NotificationActor(content.actor),
             product: product,
             group: NotificationGroup(

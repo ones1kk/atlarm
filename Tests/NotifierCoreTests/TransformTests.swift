@@ -251,3 +251,42 @@ struct LinkResolverTests {
         #expect(NotificationLinkResolver.url(for: n).absoluteString == "https://example.atlassian.net/a")
     }
 }
+
+@Suite("EngagementInference")
+struct EngagementInferenceTests {
+    @Test("Structured fields decide first, whatever the message language", arguments: [
+        ("mentioned", "jira-issue-mention", Engagement.mention),
+        ("mentioned", nil, .mention),
+        ("created", "jira-issue-mention", .mention),
+        ("created", "jira-issue-comment", .comment),
+    ] as [(String, String?, Engagement)])
+    func structured(type: String, templateID: String?, expected: Engagement) {
+        #expect(EngagementInference.infer(type: type, messageTemplateID: templateID, message: "Sample localized message") == expected)
+    }
+
+    @Test("English message rules when no structured rule matches (Atlassify filters/engagement.ts)", arguments: [
+        ("User B mentioned you on an issue", Engagement?.some(.mention)),
+        ("User B replied to your comment", .comment),
+        ("User B reacted with 👍 to your comment", .reaction),
+        ("User B updated an issue", nil),
+    ])
+    func english(message: String, expected: Engagement?) {
+        #expect(EngagementInference.infer(type: "updated", messageTemplateID: "jira-issue-update", message: message) == expected)
+    }
+
+    @Test("Unknown structured values and a non-English message give nil, not a guess")
+    func unknown() {
+        #expect(EngagementInference.infer(type: "updated", messageTemplateID: "jira-issue-update", message: "Sample localized message") == nil)
+        #expect(EngagementInference.infer(type: "created", messageTemplateID: nil, message: "Sample localized message") == nil)
+    }
+
+    @Test("The transformer reads messageTemplateId from analyticsAttributes")
+    func transformer() async {
+        let item = makeItem(id: "n1", message: "Sample localized message", attributes: [
+            .init(key: "messageTemplateId", value: "jira-issue-comment"),
+            .init(key: "registrationProduct", value: "jira"),
+        ])
+        let n = await NotificationTransformer().transform([item], accountKey: "k")[0]
+        #expect(n.engagement == .comment)
+    }
+}
