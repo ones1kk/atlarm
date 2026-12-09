@@ -1,78 +1,181 @@
 # scripts
 
-## api-spike.sh — Phase 0 API 확인
+Developer scripts. Run them from anywhere; each script finds the repository root on its own.
 
-Atlassian notifications GraphQL API가 API token(Basic 인증)으로 지금도 동작하는지 확인하고,
-fixture와 결과 문서(`docs/api-spike-result.md`)에 쓸 응답 원본을 모은다.
-명세와 판정 기준은 [docs/plan.md](../docs/plan.md) 9장 Phase 0에 있다.
+| Script | Purpose |
+|---|---|
+| [`bundle.sh`](#bundlesh--build-the-app-bundle) | Build `dist/Atlarm.app` from the SwiftPM executable |
+| [`run-dev.sh`](#run-devsh--rebuild-and-relaunch) | Quit a running Atlarm, rebuild the debug bundle and open it |
+| [`make-dmg.sh`](#make-dmgsh--build-the-disk-image) | Pack `dist/Atlarm.app` into a drag-to-install DMG |
+| [`version.sh`](#versionsh--version-from-git) | Print the app version derived from git tags |
+| [`make-icon.swift`](#make-iconswift--generate-the-app-icon) | Generate `Support/AppIcon.png` |
+| [`api-spike.sh`](#api-spikesh--phase-0-api-check) | Check the Atlassian notifications API with a real token |
 
-필요한 것: `bash`, `curl`, `jq` (`brew install jq`)
+Requirements: macOS 14 or later with the Xcode Command Line Tools (`xcode-select --install`).
+`api-spike.sh` also needs `jq` (`brew install jq`).
 
-### 실행
+## bundle.sh — build the app bundle
 
 ```sh
-# P0-3: scope 없는 API token → spike-output/classic/
+./scripts/bundle.sh            # debug build
+./scripts/bundle.sh release    # release build
+```
+
+Plan task P1-12. Steps:
+
+1. `swift build -c <debug|release> --product Atlarm`
+2. Create `dist/Atlarm.app/Contents/{MacOS,Resources}` and copy the executable
+3. Copy `Support/Info.plist` and set `CFBundleShortVersionString` and `CFBundleVersion` from
+   `version.sh` with `PlistBuddy`
+4. Build `AppIcon.icns` from `Support/AppIcon.png` with `sips` and `iconutil` (there is no asset
+   catalog compiler without Xcode)
+5. Copy `Support/Resources/` (the `.lproj` localizations) into `Contents/Resources/`. SwiftPM
+   `resources:` are not used because SwiftPM would put a resource bundle at the top level of the
+   `.app`, which breaks code signing (plan 5.3)
+6. Sign with Hardened Runtime and `Support/Atlarm.entitlements`
+
+Environment:
+
+- `CODESIGN_IDENTITY` — signing identity. Ad-hoc (`-`) when unset. An ad-hoc signature changes on
+  every build, so macOS asks again for Keychain access after each rebuild. A self-signed
+  certificate created once and passed here avoids that (plan R10)
+
+Check the result with `codesign --verify --deep --strict dist/Atlarm.app`.
+
+## run-dev.sh — rebuild and relaunch
+
+```sh
+./scripts/run-dev.sh
+```
+
+Quits a running Atlarm (AppleScript `quit`, then `pkill` if needed, waiting up to 5 seconds),
+runs `bundle.sh debug` and opens `dist/Atlarm.app`. Use this instead of `swift run Atlarm` when you
+need system notifications: they need a real app bundle and are turned off under `swift run`.
+
+## make-dmg.sh — build the disk image
+
+```sh
+./scripts/bundle.sh release
+./scripts/make-dmg.sh            # version from version.sh
+./scripts/make-dmg.sh 0.1.0      # explicit version
+```
+
+Plan task P1-16. Produces `dist/Atlarm-<version>.dmg` containing `Atlarm.app` and an
+`Applications` symlink for drag-to-install. The app is copied with `ditto` so the code signature
+stays intact, and the image is created with `hdiutil create -format UDZO`. Only tools that ship
+with macOS are used. Fails if `dist/Atlarm.app` does not exist yet.
+
+The app is not notarized yet, so a DMG downloaded from the internet triggers the Gatekeeper
+warning described in [docs/INSTALL.en.md](../docs/INSTALL.en.md).
+
+## version.sh — version from git
+
+```sh
+./scripts/version.sh short   # CFBundleShortVersionString
+./scripts/version.sh build   # CFBundleVersion
+```
+
+Plan task P1-15. Git tags `vX.Y.Z` (SemVer) are the source of the version.
+
+- `short`: `git describe --tags --match 'v[0-9]*'` without the leading `v`, e.g. `0.1.0` on a
+  tagged commit or `0.1.0-3-gabc1234` after it. `0.0.0-dev` when there is no tag
+- `build`: the number of commits on `HEAD`. `0` outside a git checkout
+
+## make-icon.swift — generate the app icon
+
+```sh
+swift scripts/make-icon.swift Support/AppIcon.png
+```
+
+Draws the generic app icon (a white bell with a red dot on a blue rounded square) as a 1024 px PNG
+using Core Graphics paths only. SF Symbols may not be used in app icons, and the icon must not
+contain Atlassian marks. The output is committed as `Support/AppIcon.png`; rerun this only when the
+design changes. `bundle.sh` turns the PNG into `AppIcon.icns`.
+
+## api-spike.sh — Phase 0 API check
+
+Checks that the Atlassian notifications GraphQL API still works with an API token (Basic auth),
+and collects raw responses for fixtures and the result document (`docs/api-spike-result.md`).
+The specification and check criteria are in Phase 0 of [docs/plan.md](../docs/plan.md) section 9.
+Keep running it before releases as a check that the API has not changed (plan R1).
+
+### Running
+
+```sh
+# P0-3: unscoped API token → spike-output/classic/
 ./scripts/api-spike.sh
 
-# P0-4: scope 있는 API token(read:account, read:jira-work) → spike-output/scoped/
+# P0-4: scoped API token (read:account, read:jira-work) → spike-output/scoped/
 ./scripts/api-spike.sh --scoped
 
-# P0-5: 읽음 → 읽지 않음 왕복 (scope 없는 토큰) → spike-output/classic/mark-*.json
+# P0-5: read → unread round trip (unscoped token) → spike-output/classic/mark-*.json
 ./scripts/api-spike.sh --write
 ```
 
-실행하면 이메일, API token, 사이트 호스트명(선택)을 묻는다. 토큰은 입력해도 화면에 표시되지 않는다.
-환경 변수 `ATL_USER`, `ATL_TOKEN`, `ATL_HOST`로 넘길 수도 있지만, 토큰은 셸 기록에 남지 않도록 프롬프트 입력을 권장한다.
-`ATL_HOST`를 빈 값으로 지정하면(`ATL_HOST= ./scripts/api-spike.sh`) 호스트명을 묻지 않고 5·6·8번 단계를 건너뛴다.
+The script asks for the e-mail, the API token and (optionally) the site host name. The token is
+not shown while you type it. You can also pass them as the environment variables `ATL_USER`,
+`ATL_TOKEN` and `ATL_HOST`, but typing the token at the prompt is recommended so it does not end up
+in the shell history. Setting `ATL_HOST` to an empty value (`ATL_HOST= ./scripts/api-spike.sh`)
+skips the host name prompt and steps 5, 6 and 8.
 
-`--out <이름>`으로 저장 위치를 `spike-output/<이름>/`으로 바꿀 수 있다. 실행할 때마다 그 디렉터리의 이전 결과 파일은 지워진다.
+`--out <name>` changes the output location to `spike-output/<name>/`. Each run deletes the previous
+result files in that directory.
 
-토큰 발급: <https://id.atlassian.com/manage-profile/security/api-tokens>
+Create a token at <https://id.atlassian.com/manage-profile/security/api-tokens>.
 
-### 토큰을 다루는 방식
+### How the token is handled
 
-- curl에는 인증 정보를 설정 파일 형식으로 표준 입력(`curl -K -`)에 넘긴다. 프로세스 목록(`ps`)에 보이지 않는다
-- 토큰 변수는 export를 풀어 curl·jq의 환경 변수에도 들어가지 않는다
-- 토큰은 파일로 저장하지 않는다. `spike-output/`에는 응답과 요청 본문(쿼리, variables)만 저장한다
-- 6번 단계(사이트 엔드포인트 호출)는 호스트명이 `*.atlassian.net`일 때만 인증 정보를 보낸다
+- Credentials reach curl as a config file on standard input (`curl -K -`), so they do not show up
+  in the process list (`ps`)
+- The token variables are un-exported, so they are not in the environment of curl or jq either
+- The token is never written to a file. `spike-output/` holds only responses and request bodies
+  (query, variables)
+- Step 6 (the site endpoint call) sends credentials only when the host name is `*.atlassian.net`
 
-### 단계
+### Steps
 
-| 단계 | 호출 | 파일 이름 |
+| Step | Call | File name |
 |---|---|---|
 | 1 | `Me` | `me` |
-| 2 | `MyNotifications` 읽지 않은 것 5개 | `notifications-unread` |
-| 3 | `MyNotifications` 전체 5개 | `notifications-all` |
-| 4 | `MyNotifications` flat 100개 + 다음 페이지 | `notifications-flat-page1`, `notifications-flat-page2` |
-| 5 | 호스트명 → cloudId, 3번을 `collabContextRoutingAri`를 넣어 다시 호출 | `cloud-ids`, `notifications-all-routed` |
-| 6 | 3번을 `https://<호스트명>/gateway/api/graphql`로 호출 | `notifications-all-site-endpoint` |
-| 7 | 3번에 그룹 알림이 있으면 `RetrieveNotificationsByGroupId` | `group` |
-| 8 | 3번에 Jira 알림이 있고 cloudId가 있으면 Jira REST project | `jira-project` |
-| 9 | `--write`일 때만. 대상 알림의 message를 보여 주고 `y`를 입력받은 뒤 `MarkAsRead` → 재조회 → `MarkAsUnread` → 재조회 | `mark-as-read`, `mark-recheck-after-read`, `mark-as-unread`, `mark-recheck-after-unread` |
+| 2 | `MyNotifications`, 5 unread | `notifications-unread` |
+| 3 | `MyNotifications`, 5 of all | `notifications-all` |
+| 4 | `MyNotifications`, 100 flat + the next page | `notifications-flat-page1`, `notifications-flat-page2` |
+| 5 | Host name → cloudId, then step 3 again with `collabContextRoutingAri` | `cloud-ids`, `notifications-all-routed` |
+| 6 | Step 3 against `https://<host name>/gateway/api/graphql` | `notifications-all-site-endpoint` |
+| 7 | `RetrieveNotificationsByGroupId` if step 3 has a grouped notification | `group` |
+| 8 | Jira REST project if step 3 has a Jira notification and there is a cloudId | `jira-project` |
+| 9 | Only with `--write`. Show the target notification's message and wait for `y`, then `MarkAsRead` → refetch → `MarkAsUnread` → refetch | `mark-as-read`, `mark-recheck-after-read`, `mark-as-unread`, `mark-recheck-after-unread` |
 
-단계마다 `<이름>.json`(응답 본문), `<이름>.headers`(응답 헤더), `<이름>.request.json`(요청 본문)이 생긴다.
-그 밖에 `steps.tsv`(단계별 HTTP 상태·시간·errors), `summary.txt`(화면에 출력한 요약),
-G5용 `content-types.txt`, `analytics-keys.txt`, `products.txt`, `messages.txt`, `header-names.txt`가 생긴다.
+Each step produces `<name>.json` (response body), `<name>.headers` (response headers) and
+`<name>.request.json` (request body). The run also writes `steps.tsv` (HTTP status, time and
+errors per step), `summary.txt` (the summary printed on screen), and for G5 `content-types.txt`,
+`analytics-keys.txt`, `products.txt`, `messages.txt` and `header-names.txt`.
 
-9번에서 읽음 처리 뒤 오류가 나도 읽지 않음으로 되돌리는 호출은 항상 보낸다.
-되돌리지 못했거나 중간에 멈췄으면 경고가 나오니, <https://home.atlassian.com/notifications>에서 그 알림을 읽지 않음으로 바꾼다.
+In step 9, the call that marks the notification as unread again is always sent, even if an error
+happens after marking it as read. If it could not be restored or the run stopped midway, a warning
+is printed; mark that notification as unread at <https://home.atlassian.com/notifications>.
 
-### 판정
+### Checks
 
-마지막에 G1~G5를 `PASS` / `FAIL` / `SKIP`(이번 실행에서 판정하지 않음) / `MANUAL`(사람이 확인해야 함)과 한 줄 사유로 출력한다.
-`FAIL`이 하나라도 있으면 종료 코드가 1이다.
+At the end, G1 to G5 are printed as `PASS` / `FAIL` / `SKIP` (not checked in this run) /
+`MANUAL` (needs a person to confirm) with a one-line reason. The exit status is 1 if any check is
+`FAIL`.
 
-| 판정 | 질문 | 통과 조건 | 판정하는 실행 |
+| Check | Question | Pass condition | Checked by |
 |---|---|---|---|
-| G1 | scope 없는 토큰으로 조회가 되는가 | 1~3번이 HTTP 200, `errors` 없음, `data.me.user.accountId` 있음 | `--scoped` 없이 |
-| G2 | scope 있는 토큰으로도 되는가 | G1과 같음 | `--scoped` |
-| G3 | 범위 없는 조회가 최신 알림을 주는가 | 3번의 가장 최근 알림이 웹 My Notifications의 최신 알림과 같다 | 모든 실행 |
-| G4 | 읽음·읽지 않음 처리가 되는가 | 두 뮤테이션이 HTTP 200, `errors` 없음, 재조회에서 알림이 빠졌다가 돌아온다 | `--write` |
-| G5 | 한도·언어 정보를 모았는가 | 응답 헤더와 알림 message, `content.type`을 기록했다 | 모든 실행 |
+| G1 | Does fetching work with an unscoped token | Steps 1 to 3 return HTTP 200, no `errors`, `data.me.user.accountId` present | Run without `--scoped` |
+| G2 | Does it also work with a scoped token | Same as G1 | `--scoped` |
+| G3 | Does the unscoped fetch return the latest notifications | The latest notification of step 3 is the same as the latest in My Notifications on the web | Every run |
+| G4 | Do read and unread actions work | Both mutations return HTTP 200 with no `errors`, and the notification leaves and comes back on refetch | `--write` |
+| G5 | Were rate limit and language details collected | Response headers, notification messages and `content.type` were recorded | Every run |
 
-- G3: 5번(`collabContextRoutingAri` 지정) 결과가 3번보다 최신이면 자동으로 `FAIL`이다(P1-14를 Phase 1에 넣는다).
-  그렇지 않으면 3번의 최신 알림 시각과 message를 보여 주고 웹 화면과 같은지 묻는다. 엔터로 넘기면 `MANUAL`로 남는다
-- G5: 사유 줄에 message 중 비ASCII 문자가 들어간 개수와 영어 engagement 규칙(` mentioned `, ` replied `, ` reacted ... to your `)에
-  맞는 개수, 한도 관련 헤더 이름을 적는다. message 언어는 `messages.txt`를 열어 직접 확인한다
+- G3: if step 5 (with `collabContextRoutingAri`) is newer than step 3, it is `FAIL` automatically
+  (P1-14 goes into Phase 1). Otherwise the script shows the time and message of the latest
+  notification from step 3 and asks whether it matches the web view. Pressing Enter leaves it as
+  `MANUAL`
+- G5: the reason line lists how many messages contain non-ASCII characters, how many match the
+  English engagement rules (` mentioned `, ` replied `, ` reacted ... to your `), and the names of
+  rate-limit-related headers. Check the message language yourself by opening `messages.txt`
 
-판정 결과는 `docs/api-spike-result.md`(P0-7)에 옮겨 적는다. `spike-output/`은 계정 데이터가 들어 있어 커밋하지 않는다(`.gitignore` 대상).
+Copy the results into `docs/api-spike-result.md` (P0-7). `spike-output/` contains account data and
+must not be committed (it is in `.gitignore`).
