@@ -8,17 +8,24 @@ public struct NotificationTransformer: Sendable {
         self.inference = inference
     }
 
-    public func transform(_ items: [NotificationHeadItemDTO], accountKey: String) async -> [AppNotification] {
+    /// `cloudIDs` maps notification ids to the site they were fetched from.
+    public func transform(
+        _ items: [NotificationHeadItemDTO], accountKey: String, cloudIDs: [String: String] = [:]
+    ) async -> [AppNotification] {
         var result: [AppNotification] = []
         result.reserveCapacity(items.count)
         for item in items {
             let product = await inference.infer(item.headNotification)
-            result.append(Self.transform(item, accountKey: accountKey, product: product))
+            result.append(Self.transform(
+                item, accountKey: accountKey, product: product,
+                cloudID: cloudIDs[item.headNotification.notificationId]))
         }
         return result
     }
 
-    public static func transform(_ item: NotificationHeadItemDTO, accountKey: String, product: Product) -> AppNotification {
+    public static func transform(
+        _ item: NotificationHeadItemDTO, accountKey: String, product: Product, cloudID: String? = nil
+    ) -> AppNotification {
         let head = item.headNotification
         let content = head.content
         return AppNotification(
@@ -37,7 +44,8 @@ public struct NotificationTransformer: Sendable {
             group: NotificationGroup(
                 id: item.groupId,
                 size: item.groupSize,
-                additionalActors: item.additionalActors.map(NotificationActor.init)))
+                additionalActors: item.additionalActors.map(NotificationActor.init)),
+            cloudID: cloudID)
     }
 }
 

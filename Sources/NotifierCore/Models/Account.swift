@@ -1,5 +1,7 @@
 import Foundation
 
+/// An Atlassian site of the account (`your-site.atlassian.net`) and its cloudId.
+/// Notification calls are always routed to a site with `collabContextRoutingAri`.
 public struct HostnameHint: Sendable, Codable, Equatable, Hashable {
     public var hostname: String
     public var cloudID: String?
@@ -7,6 +9,24 @@ public struct HostnameHint: Sendable, Codable, Equatable, Hashable {
     public init(hostname: String, cloudID: String? = nil) {
         self.hostname = hostname
         self.cloudID = cloudID
+    }
+
+    /// Lower-cased host name from user input. Accepts a pasted URL such as
+    /// `https://Your-Site.atlassian.net/jira` and keeps only the host. Nil when nothing usable is left.
+    public static func normalize(_ input: String) -> String? {
+        var text = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if let scheme = text.range(of: "://") {
+            text = String(text[scheme.upperBound...])
+        }
+        if let end = text.firstIndex(where: { $0 == "/" || $0 == "?" || $0 == "#" }) {
+            text = String(text[..<end])
+        }
+        while text.hasSuffix(".") { text.removeLast() }
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789.-")
+        guard text.contains("."), !text.hasPrefix("."),
+              text.unicodeScalars.allSatisfy(allowed.contains)
+        else { return nil }
+        return text
     }
 }
 
@@ -35,7 +55,8 @@ public struct Account: Sendable, Codable, Equatable, Identifiable {
         username.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
-    /// Cloud IDs of hints that resolved, in hint order.
+    /// Cloud IDs of sites that resolved, in hint order. Empty means notifications cannot be
+    /// fetched: the account has to sign in again with its site host name.
     public var cloudIDs: [String] { hostnameHints.compactMap(\.cloudID) }
 
     public var profileURL: URL? { URL(string: "https://home.atlassian.com/people/\(id)") }

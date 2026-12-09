@@ -18,13 +18,16 @@
 "Atlarm is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by Atlassian. Atlassian, Jira and Confluence are trademarks of Atlassian Pty Ltd, used here only to describe compatibility." = "Atlarm은 독립적인 오픈 소스 프로젝트이며 Atlassian과 제휴하거나 Atlassian의 보증·후원을 받지 않습니다. Atlassian, Jira, Confluence는 Atlassian Pty Ltd의 상표이며, 여기서는 호환 대상을 설명하기 위해서만 사용합니다.";
 "Atlassian asked to slow down. Retrying automatically." = "Atlassian이 요청 속도를 줄이라고 응답했습니다. 잠시 후 자동으로 다시 시도합니다.";
 "Atlassian returned an error for the notifications request." = "Atlassian이 알림 요청에 오류를 돌려주었습니다.";
+"Atlassian site" = "Atlassian 사이트";
 "Back" = "뒤로";
+"Could not find an Atlassian site at this address." = "이 주소로 Atlassian 사이트를 찾지 못했습니다.";
 "Could not reach Atlassian. Check your network connection." = "Atlassian에 연결할 수 없습니다. 네트워크 연결을 확인하세요.";
 "Could not reach Atlassian. Retrying shortly." = "Atlassian에 연결할 수 없습니다. 잠시 후 다시 시도합니다.";
 "Could not save the token to the Keychain." = "토큰을 키체인에 저장하지 못했습니다.";
 "Create an API token without scopes and paste it here. Tokens expire after at most one year; set a reminder to replace it." = "scope 없는 API token을 만들어 여기에 붙여 넣으세요. 토큰은 최대 1년 뒤 만료되니 교체 일정을 기억해 두세요.";
 "Create API token" = "API token 만들기";
 "Email" = "이메일";
+"Enter your Atlassian site address, for example your-site.atlassian.net." = "Atlassian 사이트 주소를 입력하세요. 예: your-site.atlassian.net";
 "Enter your email and API token." = "이메일과 API token을 입력하세요.";
 "Help" = "도움말";
 "Invalid credentials" = "인증 정보가 올바르지 않음";
@@ -44,10 +47,12 @@
 "Sign In" = "로그인";
 "Sign in with your Atlassian account" = "Atlassian 계정으로 로그인하세요";
 "Sign Out" = "로그아웃";
+"Site address needed" = "사이트 주소가 필요함";
 "Something went wrong" = "문제가 발생했습니다";
 "Something went wrong. Please try again." = "문제가 발생했습니다. 다시 시도하세요.";
 "The API token was rejected or is missing. It may have expired or been revoked." = "API token이 거부되었거나 없습니다. 만료되었거나 회수되었을 수 있습니다.";
 "The email or API token is not valid." = "이메일 또는 API token이 올바르지 않습니다.";
+"This account has no Atlassian site. Sign out and sign in again with your site address (your-site.atlassian.net)." = "이 계정에 연결된 Atlassian 사이트가 없습니다. 로그아웃한 뒤 사이트 주소(your-site.atlassian.net)를 넣어 다시 로그인하세요.";
 "This account is already signed in." = "이미 로그인한 계정입니다.";
 "Too many requests" = "요청이 너무 많음";
 "Too many requests. Try again in a minute." = "요청이 너무 많습니다. 1분 뒤에 다시 시도하세요.";
@@ -58,3 +63,4 @@
 "You are offline" = "오프라인 상태입니다";
 "You have %lld notifications" = "새 알림 %lld개";
 "you@example.com" = "you@example.com";
+"your-site.atlassian.net" = "your-site.atlassian.net";

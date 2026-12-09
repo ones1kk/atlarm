@@ -3,6 +3,10 @@ import Observation
 
 public enum AccountStoreError: Error, Equatable, Sendable {
     case emptyUsernameOrToken
+    /// The site host name is empty or not a host name.
+    case invalidSiteHostname
+    /// `RetrieveCloudIDsForHostnames` returned no cloudId for the site host name.
+    case unresolvedSiteHostname
     /// The same username (trimmed, case-insensitive) is already signed in.
     case duplicateAccount
     /// `Me` succeeded but returned no accountId.
@@ -15,6 +19,9 @@ public enum AccountStoreError: Error, Equatable, Sendable {
 }
 
 /// Signed-in accounts (plan 2.16, 6.4). Tokens go to `TokenStore`; the rest to `accounts.v1`.
+///
+/// Every account is tied to at least one Atlassian site, because some tenants return
+/// notifications only for calls routed with `collabContextRoutingAri` (Phase 0 G3).
 @MainActor
 @Observable
 public final class AccountStore {
@@ -33,16 +40,19 @@ public final class AccountStore {
         self.accounts = Self.load(from: storage)
     }
 
-    /// Validates the token with `Me`, then stores the account and its token.
+    /// Validates the token with `Me`, resolves the site's cloudId, then stores the account and its token.
     @discardableResult
-    public func login(username rawUsername: String, token rawToken: String) async throws -> Account {
+    public func login(username rawUsername: String, token rawToken: String, siteHostname rawHostname: String) async throws -> Account {
         let username = rawUsername.trimmingCharacters(in: .whitespacesAndNewlines)
         let token = rawToken.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !username.isEmpty, !token.isEmpty else { throw AccountStoreError.emptyUsernameOrToken }
+        guard let hostname = HostnameHint.normalize(rawHostname) else { throw AccountStoreError.invalidSiteHostname }
         let key = Account.key(for: username)
         guard !accounts.contains(where: { $0.key == key }) else { throw AccountStoreError.duplicateAccount }
 
-        let user = try await validate(Credentials(username: username, token: token))
+        let credentials = Credentials(username: username, token: token)
+        let user = try await validate(credentials)
+        let site = try await resolve(hostname, credentials: credentials)
         // Re-check after the await: another login for the same user may have finished meanwhile.
         guard !accounts.contains(where: { $0.key == key }) else { throw AccountStoreError.duplicateAccount }
 
@@ -55,7 +65,8 @@ public final class AccountStore {
             id: user.accountId,
             username: username,
             name: user.name,
-            avatarURL: user.picture.flatMap(URL.init(string:)))
+            avatarURL: user.picture.flatMap(URL.init(string:)),
+            hostnameHints: [site])
         accounts.append(account)
         save()
         return account
@@ -123,6 +134,21 @@ public final class AccountStore {
         }
         guard !user.accountId.isEmpty else { throw AccountStoreError.missingAccountID }
         return user
+    }
+
+    /// Host name → cloudId with `RetrieveCloudIDsForHostnames`. A host name that does not
+    /// resolve is rejected instead of being stored without a cloudId.
+    private func resolve(_ hostname: String, credentials: Credentials) async throws -> HostnameHint {
+        let cloudIDs: [String: String]
+        do {
+            cloudIDs = try await client.cloudIDs(credentials, hostnames: [hostname])
+        } catch let error as APIError {
+            throw AccountStoreError.api(error)
+        }
+        guard let cloudID = cloudIDs[hostname], !cloudID.isEmpty else {
+            throw AccountStoreError.unresolvedSiteHostname
+        }
+        return HostnameHint(hostname: hostname, cloudID: cloudID)
     }
 
     private func update(_ key: String, _ change: (inout Account) -> Void) {

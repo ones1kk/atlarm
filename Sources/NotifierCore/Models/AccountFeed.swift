@@ -3,6 +3,8 @@ import Foundation
 /// Per-account fetch failure (plan 2.13, with 401/403/404 → badCredentials per 3.2).
 public enum FeedError: Error, Sendable, Equatable {
     case badCredentials
+    /// The account has no resolved site. It has to sign in again with its site host name.
+    case missingSite
     case badRequest
     case network
     case offline
@@ -12,6 +14,7 @@ public enum FeedError: Error, Sendable, Equatable {
     public init(_ error: Error) {
         switch error {
         case let api as APIError: self.init(api)
+        case AccountFeedFetcherError.noResolvedSite: self = .missingSite
         case is CancellationError: self = .network
         default: self = .unknown
         }
@@ -38,6 +41,7 @@ public enum FeedError: Error, Sendable, Equatable {
     public var kind: String {
         switch self {
         case .badCredentials: "badCredentials"
+        case .missingSite: "missingSite"
         case .badRequest: "badRequest"
         case .network: "network"
         case .offline: "offline"

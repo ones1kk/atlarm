@@ -24,7 +24,8 @@ final class FakeAtlassianClient: AtlassianClientProtocol, @unchecked Sendable {
     var markError: APIError?
     /// cloudIDs for which mark mutations fail.
     var failingMarkScopes: Set<String> = []
-    var cloudIDMap: [String: String] = [:]
+    var cloudIDMap: [String: String] = [testSiteHostname: testCloudID]
+    var cloudIDsError: APIError?
     /// Suspends myNotifications until resumed, to test races.
     var notificationsGate: (@Sendable () async -> Void)?
 
@@ -32,7 +33,7 @@ final class FakeAtlassianClient: AtlassianClientProtocol, @unchecked Sendable {
 
     static func key(_ cloudID: String?, _ after: String?) -> String { "\(cloudID ?? "-")|\(after ?? "-")" }
 
-    func setPages(_ pages: [NotificationFeedPage], cloudID: String? = nil) {
+    func setPages(_ pages: [NotificationFeedPage], cloudID: String? = testCloudID) {
         var after: String? = nil
         for page in pages {
             self.pages[Self.key(cloudID, after)] = .success(page)
@@ -74,6 +75,7 @@ final class FakeAtlassianClient: AtlassianClientProtocol, @unchecked Sendable {
 
     func cloudIDs(_ c: Credentials, hostnames: [String]) async throws -> [String: String] {
         record(.cloudIDs(hostnames))
+        if let cloudIDsError { throw cloudIDsError }
         return cloudIDMap.filter { hostnames.contains($0.key) }
     }
 

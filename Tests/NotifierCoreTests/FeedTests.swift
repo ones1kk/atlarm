@@ -104,23 +104,33 @@ struct FeedPaginatorTests {
 
 @Suite("AccountFeedFetcher")
 struct AccountFeedFetcherTests {
-    @Test("No hints: one unscoped fetch with the given flat and readState")
-    func unscoped() async throws {
+    @Test("One site: one routed fetch with the given flat and readState, server order kept")
+    func singleSite() async throws {
         let client = FakeAtlassianClient()
-        client.setPages([page([makeItem(id: "n1"), makeItem(id: "n2")], cursor: nil)])
+        client.setPages([page([
+            makeItem(id: "n1", timestamp: "2026-12-08T08:00:00Z"),
+            makeItem(id: "n2", timestamp: "2026-12-08T09:00:00Z"),
+        ], cursor: nil)])
         let result = try await AccountFeedFetcher(client: client)
             .fetch(account: testAccount, credentials: testCredentials, flat: false, readState: .unread)
         #expect(result.nodes.map(\.headNotification.notificationId) == ["n1", "n2"])
-        #expect(client.calls == [.myNotifications(after: nil, flat: false, readState: .unread, cloudID: nil)])
+        #expect(result.cloudIDByNotificationID == ["n1": testCloudID, "n2": testCloudID])
+        #expect(client.calls == [.myNotifications(after: nil, flat: false, readState: .unread, cloudID: testCloudID)])
     }
 
-    @Test("Hints without cloudId count as no hints")
-    func unresolvedHints() async throws {
+    @Test("No resolved site: fails without calling the API", arguments: [
+        [HostnameHint](),
+        [HostnameHint(hostname: "example.atlassian.net", cloudID: nil)],
+    ])
+    func noSite(hints: [HostnameHint]) async throws {
         let client = FakeAtlassianClient()
         var account = testAccount
-        account.hostnameHints = [HostnameHint(hostname: "example.atlassian.net", cloudID: nil)]
-        _ = try await AccountFeedFetcher(client: client).fetch(account: account, credentials: testCredentials, flat: false, readState: nil)
-        #expect(client.calls == [.myNotifications(after: nil, flat: false, readState: nil, cloudID: nil)])
+        account.hostnameHints = hints
+        await #expect(throws: AccountFeedFetcherError.noResolvedSite) {
+            _ = try await AccountFeedFetcher(client: client).fetch(account: account, credentials: testCredentials, flat: false, readState: nil)
+        }
+        #expect(client.calls.isEmpty)
+        #expect(FeedError(AccountFeedFetcherError.noResolvedSite as Error) == .missingSite)
     }
 
     @Test("Two hints: parallel scoped fetches merged, de-duplicated and sorted")
@@ -144,6 +154,7 @@ struct AccountFeedFetcherTests {
 
         #expect(result.nodes.map(\.headNotification.notificationId) == ["b", "a", "shared"])
         #expect(result.nodes.last?.headNotification.content.message == "from scope 2")
+        #expect(result.cloudIDByNotificationID == ["a": "cloud-1", "b": "cloud-2", "shared": "cloud-2"])
         #expect(result.unseenNotificationCount == 5)
         #expect(Set(client.calls.compactMap { call -> String? in
             if case let .myNotifications(_, _, _, cloudID) = call { return cloudID }
@@ -154,8 +165,8 @@ struct AccountFeedFetcherTests {
     @Test("hasMore is true when any scope has more")
     func hasMore() {
         let merged = AccountFeedFetcher.merge([
-            FeedPaginator.Result(nodes: [], unseenNotificationCount: 0, hasMore: false),
-            FeedPaginator.Result(nodes: [], unseenNotificationCount: 0, hasMore: true),
+            ("cloud-1", FeedPaginator.Result(nodes: [], unseenNotificationCount: 0, hasMore: false)),
+            ("cloud-2", FeedPaginator.Result(nodes: [], unseenNotificationCount: 0, hasMore: true)),
         ])
         #expect(merged.hasMore)
     }
@@ -163,7 +174,7 @@ struct AccountFeedFetcherTests {
     @Test("A failing scope fails the account")
     func failure() async throws {
         let client = FakeAtlassianClient()
-        client.pages[FakeAtlassianClient.key(nil, nil)] = .failure(.graphQL(messages: ["x"]))
+        client.pages[FakeAtlassianClient.key(testCloudID, nil)] = .failure(.graphQL(messages: ["x"]))
         await #expect(throws: APIError.graphQL(messages: ["x"])) {
             _ = try await AccountFeedFetcher(client: client).fetch(account: testAccount, credentials: testCredentials, flat: false, readState: nil)
         }

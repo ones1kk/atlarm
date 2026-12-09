@@ -22,7 +22,7 @@ struct NotificationStoreTests {
     /// Store with one signed-in account.
     func makeStore(settings: AppSettings = .default, hints: [HostnameHint] = []) async throws -> NotificationStore {
         let accounts = AccountStore(client: client, tokenStore: tokens, storage: storage)
-        try await accounts.login(username: "user@example.com", token: "t")
+        try await accounts.login(username: "user@example.com", token: "t", siteHostname: testSiteHostname)
         if !hints.isEmpty {
             var account = accounts.accounts[0]
             account.hostnameHints = hints
@@ -61,7 +61,7 @@ struct NotificationStoreTests {
         #expect(store.feeds[0].notifications.map(\.order) == [0, 1])
         #expect(store.hasCompletedInitialLoad)
         #expect(store.lastSuccessfulRefresh == clock.now)
-        #expect(client.calls.contains(.myNotifications(after: nil, flat: false, readState: .unread, cloudID: nil)))
+        #expect(client.calls.contains(.myNotifications(after: nil, flat: false, readState: .unread, cloudID: testCloudID)))
         #expect(store.statusSnapshot == StatusSnapshot(count: 2, hasMore: false, hasAnyError: false, isOnline: true))
     }
 
@@ -87,7 +87,7 @@ struct NotificationStoreTests {
         client.setPages([page([makeItem(id: "n1")], cursor: nil)])
         let store = try await makeStore()
         await store.refresh()
-        client.pages[FakeAtlassianClient.key(nil, nil)] = .failure(.server(status: 500))
+        client.pages[FakeAtlassianClient.key(testCloudID, nil)] = .failure(.server(status: 500))
         await store.refresh()
         #expect(presenter.presented.isEmpty)
         #expect(store.feeds[0].error == .unknown)
@@ -106,7 +106,7 @@ struct NotificationStoreTests {
 
     @Test("Network errors are reported so the scheduler can retry")
     func networkError() async throws {
-        client.pages[FakeAtlassianClient.key(nil, nil)] = .failure(.transport(.timedOut))
+        client.pages[FakeAtlassianClient.key(testCloudID, nil)] = .failure(.transport(.timedOut))
         let store = try await makeStore()
         let outcome = await store.refresh()
         #expect(outcome.hadNetworkError)
@@ -128,7 +128,7 @@ struct NotificationStoreTests {
         let store = try await makeStore()
         await store.refresh()
 
-        client.pages[FakeAtlassianClient.key(nil, nil)] = .failure(.rateLimited(retryAt: clock.now.addingTimeInterval(120)))
+        client.pages[FakeAtlassianClient.key(testCloudID, nil)] = .failure(.rateLimited(retryAt: clock.now.addingTimeInterval(120)))
         await store.refresh()
         #expect(store.feeds[0].error == .rateLimited(until: clock.now.addingTimeInterval(120)))
         let fetchCount = client.calls.count
@@ -147,7 +147,7 @@ struct NotificationStoreTests {
 
     @Test("Rate limit without Retry-After waits 60 seconds")
     func rateLimitedDefault() async throws {
-        client.pages[FakeAtlassianClient.key(nil, nil)] = .failure(.rateLimited(retryAt: nil))
+        client.pages[FakeAtlassianClient.key(testCloudID, nil)] = .failure(.rateLimited(retryAt: nil))
         let store = try await makeStore()
         await store.refresh()
         let count = client.calls.count
@@ -171,7 +171,7 @@ struct NotificationStoreTests {
         #expect(ids(store) == ["n2"])
         await task.value
         #expect(ids(store) == ["n2"])
-        #expect(mutationCalls() == [.markAsRead(ids: ["n1"], cloudID: nil)])
+        #expect(mutationCalls() == [.markAsRead(ids: ["n1"], cloudID: testCloudID)])
         #expect(store.markFailures.isEmpty)
     }
 
@@ -208,8 +208,8 @@ struct NotificationStoreTests {
 
         await store.markRead(store.feeds[0].notifications).value
         #expect(mutationCalls() == [
-            .notificationIDs(groupID: "g1", groupSize: 3, readState: .unread, cloudID: nil),
-            .markAsRead(ids: ["n1", "n11", "n12", "n2"], cloudID: nil),
+            .notificationIDs(groupID: "g1", groupSize: 3, readState: .unread, cloudID: testCloudID),
+            .markAsRead(ids: ["n1", "n11", "n12", "n2"], cloudID: testCloudID),
         ])
         #expect(ids(store).isEmpty)
     }
@@ -222,7 +222,7 @@ struct NotificationStoreTests {
         await store.refresh()
 
         await store.markRead(store.feeds[0].notifications).value
-        #expect(mutationCalls().last == .markAsRead(ids: ["n2"], cloudID: nil))
+        #expect(mutationCalls().last == .markAsRead(ids: ["n2"], cloudID: testCloudID))
         #expect(ids(store) == ["n1"])
         #expect(store.markFailures == ["n1": .unknown])
     }
@@ -242,25 +242,46 @@ struct NotificationStoreTests {
         client.setPages([page([
             makeItem(id: "a", url: "https://ONE.example.com/browse/X-1"),
             makeItem(id: "b", url: "https://two.example.com/browse/Y-1"),
-            makeItem(id: "c", url: "https://unknown.example.com/x"),
         ], cursor: nil)], cloudID: "cloud-1")
+        client.setPages([page([
+            makeItem(id: "c", url: "https://unknown.example.com/x"),
+        ], cursor: nil)], cloudID: "cloud-2")
         client.failingMarkScopes = ["cloud-2"]
         let store = try await makeStore(hints: [
             HostnameHint(hostname: "one.example.com", cloudID: "cloud-1"),
             HostnameHint(hostname: "two.example.com", cloudID: "cloud-2"),
         ])
-        // Only cloud-1 has pages; cloud-2 returns an empty feed.
         await store.refresh()
         #expect(ids(store) == ["a", "b", "c"])
 
         await store.markRead(store.feeds[0].notifications).value
         let calls = mutationCalls()
+        // a and b by URL host; c has an unknown host and goes to the site it was fetched from.
         #expect(calls.contains(.markAsRead(ids: ["a"], cloudID: "cloud-1")))
-        #expect(calls.contains(.markAsRead(ids: ["b"], cloudID: "cloud-2")))
-        #expect(calls.contains(.markAsRead(ids: ["c"], cloudID: nil)))
-        #expect(ids(store) == ["b"])
-        #expect(store.feeds[0].notifications[0].readState == .unread)
-        #expect(store.markFailures == ["b": .unknown])
+        #expect(calls.contains(.markAsRead(ids: ["b", "c"], cloudID: "cloud-2")))
+        #expect(!calls.contains { if case .markAsRead(_, nil) = $0 { true } else { false } })
+        #expect(ids(store) == ["b", "c"])
+        #expect(store.feeds[0].notifications.allSatisfy { $0.readState == .unread })
+        #expect(store.markFailures == ["b": .unknown, "c": .unknown])
+    }
+
+    @Test("Without a URL host match or fetch scope, read actions use the account's first site")
+    func batchFallback() {
+        var account = testAccount
+        account.hostnameHints.append(HostnameHint(hostname: "two.example.com", cloudID: "cloud-2"))
+        let n = makeNotification(id: "n1", url: "https://bitbucket.org/workspace/repo")
+        let batches = NotificationStore.batchesByCloudID([n], account: account)
+        #expect(batches.map(\.0) == [testCloudID])
+    }
+
+    @Test("An account without a resolved site fails with missingSite and makes no calls")
+    func missingSite() async throws {
+        let store = try await makeStore(hints: [HostnameHint(hostname: "example.atlassian.net", cloudID: nil)])
+        let outcome = await store.refresh()
+        #expect(outcome == RefreshOutcome(didRun: true, hadNetworkError: false))
+        #expect(store.feeds.first?.error == .missingSite)
+        #expect(store.globalError == .missingSite)
+        #expect(!client.calls.contains { if case .myNotifications = $0 { true } else { false } })
     }
 
     @Test("Rollback restores the row at its original position")
@@ -285,8 +306,8 @@ struct NotificationStoreTests {
         await store.markUnread(store.feeds[0].notifications).value
         #expect(store.feeds[0].notifications[0].readState == .unread)
         #expect(mutationCalls() == [
-            .notificationIDs(groupID: "g1", groupSize: 2, readState: nil, cloudID: nil),
-            .markAsUnread(ids: ["n1", "n9"], cloudID: nil),
+            .notificationIDs(groupID: "g1", groupSize: 2, readState: nil, cloudID: testCloudID),
+            .markAsUnread(ids: ["n1", "n9"], cloudID: testCloudID),
         ])
     }
 
@@ -351,7 +372,7 @@ struct NotificationStoreTests {
     @Test("Removing an account drops its feed")
     func accountsChanged() async throws {
         let accounts = AccountStore(client: client, tokenStore: tokens, storage: storage)
-        try await accounts.login(username: "user@example.com", token: "t")
+        try await accounts.login(username: "user@example.com", token: "t", siteHostname: testSiteHostname)
         client.setPages([page([makeItem(id: "n1")], cursor: nil)])
         let store = NotificationStore(accountStore: accounts, client: client, presenter: presenter)
         await store.refresh()

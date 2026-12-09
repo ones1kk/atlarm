@@ -72,6 +72,9 @@ public struct AppNotification: Sendable, Equatable, Identifiable {
     public var actor: NotificationActor
     public var product: Product
     public var group: NotificationGroup
+    /// cloudId of the site the notification was fetched from. Read actions are routed there
+    /// when the URL host does not match one of the account's sites.
+    public var cloudID: String?
     /// Stable display order assigned right after a fetch (plan 2.9).
     public var order: Int
 
@@ -79,7 +82,7 @@ public struct AppNotification: Sendable, Equatable, Identifiable {
         id: String, accountKey: String, message: String, readState: ReadState = .unread, updatedAt: Date,
         type: String = "", url: String? = nil, path: LinkedObject? = nil, entity: LinkedObject? = nil,
         category: NotificationCategory = .direct, actor: NotificationActor = NotificationActor(),
-        product: Product = .atlassian, group: NotificationGroup? = nil, order: Int = 0
+        product: Product = .atlassian, group: NotificationGroup? = nil, cloudID: String? = nil, order: Int = 0
     ) {
         self.id = id
         self.accountKey = accountKey
@@ -94,6 +97,7 @@ public struct AppNotification: Sendable, Equatable, Identifiable {
         self.actor = actor
         self.product = product
         self.group = group ?? NotificationGroup(id: id, size: 1)
+        self.cloudID = cloudID
         self.order = order
     }
 }

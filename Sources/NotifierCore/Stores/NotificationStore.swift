@@ -132,7 +132,8 @@ public final class NotificationStore {
                             let result = try await fetcher.fetch(
                                 account: account, credentials: credentials,
                                 flat: settings.flat, readState: settings.fetchReadState)
-                            let notifications = await transformer.transform(result.nodes, accountKey: account.key)
+                            let notifications = await transformer.transform(
+                                result.nodes, accountKey: account.key, cloudIDs: result.cloudIDByNotificationID)
                             return (index, AccountFeed(account: account, notifications: notifications, hasMore: result.hasMore))
                         } catch {
                             return (index, AccountFeed(account: account, error: FeedError(error)))
@@ -321,15 +322,18 @@ public final class NotificationStore {
     }
 
     /// Splits notifications by site: the host of `url` matched case-insensitively against the
-    /// account's resolved hostname hints. Unmatched notifications go to the unscoped batch (nil).
+    /// account's resolved sites, otherwise the site the notification was fetched from, otherwise
+    /// the account's first site. Mutations stay routed like the fetch; nil only when the account
+    /// has no resolved site at all.
     static func batchesByCloudID(_ notifications: [AppNotification], account: Account) -> [(String?, [AppNotification])] {
         var order: [String?] = []
         var batches: [String?: [AppNotification]] = [:]
         for n in notifications {
             let host = n.url.flatMap(URL.init(string:))?.host()?.lowercased()
-            let cloudID = host.flatMap { host in
+            let matched = host.flatMap { host in
                 account.hostnameHints.first { $0.hostname.lowercased() == host && $0.cloudID != nil }?.cloudID
             }
+            let cloudID = matched ?? n.cloudID ?? account.cloudIDs.first
             if batches[cloudID] == nil { order.append(cloudID) }
             batches[cloudID, default: []].append(n)
         }

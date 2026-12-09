@@ -18,13 +18,16 @@
 "Atlarm is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by Atlassian. Atlassian, Jira and Confluence are trademarks of Atlassian Pty Ltd, used here only to describe compatibility." = "Atlarm is an independent open-source project. It is not affiliated with, endorsed by, or sponsored by Atlassian. Atlassian, Jira and Confluence are trademarks of Atlassian Pty Ltd, used here only to describe compatibility.";
 "Atlassian asked to slow down. Retrying automatically." = "Atlassian asked to slow down. Retrying automatically.";
 "Atlassian returned an error for the notifications request." = "Atlassian returned an error for the notifications request.";
+"Atlassian site" = "Atlassian site";
 "Back" = "Back";
+"Could not find an Atlassian site at this address." = "Could not find an Atlassian site at this address.";
 "Could not reach Atlassian. Check your network connection." = "Could not reach Atlassian. Check your network connection.";
 "Could not reach Atlassian. Retrying shortly." = "Could not reach Atlassian. Retrying shortly.";
 "Could not save the token to the Keychain." = "Could not save the token to the Keychain.";
 "Create an API token without scopes and paste it here. Tokens expire after at most one year; set a reminder to replace it." = "Create an API token without scopes and paste it here. Tokens expire after at most one year; set a reminder to replace it.";
 "Create API token" = "Create API token";
 "Email" = "Email";
+"Enter your Atlassian site address, for example your-site.atlassian.net." = "Enter your Atlassian site address, for example your-site.atlassian.net.";
 "Enter your email and API token." = "Enter your email and API token.";
 "Help" = "Help";
 "Invalid credentials" = "Invalid credentials";
@@ -44,10 +47,12 @@
 "Sign In" = "Sign In";
 "Sign in with your Atlassian account" = "Sign in with your Atlassian account";
 "Sign Out" = "Sign Out";
+"Site address needed" = "Site address needed";
 "Something went wrong" = "Something went wrong";
 "Something went wrong. Please try again." = "Something went wrong. Please try again.";
 "The API token was rejected or is missing. It may have expired or been revoked." = "The API token was rejected or is missing. It may have expired or been revoked.";
 "The email or API token is not valid." = "The email or API token is not valid.";
+"This account has no Atlassian site. Sign out and sign in again with your site address (your-site.atlassian.net)." = "This account has no Atlassian site. Sign out and sign in again with your site address (your-site.atlassian.net).";
 "This account is already signed in." = "This account is already signed in.";
 "Too many requests" = "Too many requests";
 "Too many requests. Try again in a minute." = "Too many requests. Try again in a minute.";
@@ -58,3 +63,4 @@
 "You are offline" = "You are offline";
 "You have %lld notifications" = "You have %lld notifications";
 "you@example.com" = "you@example.com";
+"your-site.atlassian.net" = "your-site.atlassian.net";

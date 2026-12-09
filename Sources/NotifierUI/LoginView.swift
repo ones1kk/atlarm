@@ -2,12 +2,14 @@ import AppKit
 import NotifierCore
 import SwiftUI
 
-/// E-mail + API token sign-in (plan 2.16).
+/// Site + e-mail + API token sign-in (plan 2.16). The site is required: notification calls are
+/// always routed to it.
 struct LoginView: View {
     let accounts: AccountStore
     let onLogin: () -> Void
     let onQuit: () -> Void
 
+    @State private var siteHostname = ""
     @State private var username = ""
     @State private var token = ""
     @State private var isSubmitting = false
@@ -26,6 +28,10 @@ struct LoginView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
+                Text("Atlassian site").font(.caption).foregroundStyle(.secondary)
+                TextField("your-site.atlassian.net", text: $siteHostname)
+                    .textFieldStyle(.roundedBorder)
+                    .textContentType(.URL)
                 Text("Email").font(.caption).foregroundStyle(.secondary)
                 TextField("you@example.com", text: $username)
                     .textFieldStyle(.roundedBorder)
@@ -62,7 +68,7 @@ struct LoginView: View {
                 if isSubmitting { ProgressView().controlSize(.small) }
                 Button("Sign In", action: submit)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(isSubmitting || username.isEmpty || token.isEmpty)
+                    .disabled(isSubmitting || siteHostname.isEmpty || username.isEmpty || token.isEmpty)
             }
         }
         .padding(20)
@@ -75,7 +81,7 @@ struct LoginView: View {
         Task {
             defer { isSubmitting = false }
             do {
-                try await accounts.login(username: username, token: token)
+                try await accounts.login(username: username, token: token, siteHostname: siteHostname)
                 token = ""
                 onLogin()
             } catch let error as AccountStoreError {
@@ -90,6 +96,10 @@ struct LoginView: View {
         switch error {
         case .emptyUsernameOrToken:
             String(localized: "Enter your email and API token.")
+        case .invalidSiteHostname:
+            String(localized: "Enter your Atlassian site address, for example your-site.atlassian.net.")
+        case .unresolvedSiteHostname:
+            String(localized: "Could not find an Atlassian site at this address.")
         case .duplicateAccount:
             String(localized: "This account is already signed in.")
         case .missingAccountID, .api(.unauthorized), .api(.graphQL):

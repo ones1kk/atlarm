@@ -34,10 +34,10 @@ struct ErrorStateView: View {
             Text(ErrorText.description(error))
         } actions: {
             HStack {
-                if error == .badCredentials, let onSignOut {
+                if error == .badCredentials || error == .missingSite, let onSignOut {
                     Button("Sign Out", action: onSignOut)
                 }
-                if error != .offline {
+                if error != .offline && error != .missingSite {
                     Button("Try Again", action: onRetry)
                 }
             }
@@ -69,6 +69,7 @@ enum ErrorText {
     static func title(_ error: FeedError) -> String {
         switch error {
         case .badCredentials: String(localized: "Invalid credentials")
+        case .missingSite: String(localized: "Site address needed")
         case .badRequest: String(localized: "Request failed")
         case .network: String(localized: "Network error")
         case .offline: String(localized: "You are offline")
@@ -81,6 +82,8 @@ enum ErrorText {
         switch error {
         case .badCredentials:
             String(localized: "The API token was rejected or is missing. It may have expired or been revoked.")
+        case .missingSite:
+            String(localized: "This account has no Atlassian site. Sign out and sign in again with your site address (your-site.atlassian.net).")
         case .badRequest:
             String(localized: "Atlassian returned an error for the notifications request.")
         case .network:
@@ -97,6 +100,7 @@ enum ErrorText {
     static func symbol(_ error: FeedError) -> String {
         switch error {
         case .badCredentials: "key.slash"
+        case .missingSite: "globe"
         case .offline: "wifi.slash"
         case .network: "network.slash"
         case .rateLimited: "hourglass"

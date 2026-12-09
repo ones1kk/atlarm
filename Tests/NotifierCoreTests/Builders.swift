@@ -54,5 +54,9 @@ func page(_ nodes: [NotificationHeadItemDTO], cursor: String?, unseen: Int = 0) 
     NotificationFeedPage(unseenNotificationCount: unseen, hasNextPage: true, endCursor: cursor, nodes: nodes)
 }
 
-let testAccount = Account(id: "account-1", username: "user@example.com", name: "User A")
+let testSiteHostname = "example.atlassian.net"
+let testCloudID = "cloud-1"
+let testAccount = Account(
+    id: "account-1", username: "user@example.com", name: "User A",
+    hostnameHints: [HostnameHint(hostname: testSiteHostname, cloudID: testCloudID)])
 let testCredentials = Credentials(username: "user@example.com", token: "test-token")

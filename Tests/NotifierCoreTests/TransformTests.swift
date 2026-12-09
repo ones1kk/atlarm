@@ -104,7 +104,7 @@ struct TransformerTests {
             actor: ActorDTO(displayName: "User B", avatarURL: "https://example.com/avatar.png"),
             category: .watching, groupId: "g1", groupSize: 2, additionalActors: [ActorDTO(displayName: "User C")])
 
-        let n = await NotificationTransformer().transform([item], accountKey: "user@example.com")[0]
+        let n = await NotificationTransformer().transform([item], accountKey: "user@example.com", cloudIDs: ["n1": "cloud-1"])[0]
         #expect(n.id == "n1")
         #expect(n.accountKey == "user@example.com")
         #expect(n.message == "User B mentioned you")
@@ -118,6 +118,7 @@ struct TransformerTests {
         #expect(n.actor == NotificationActor(displayName: "User B", avatarURL: URL(string: "https://example.com/avatar.png")))
         #expect(n.product == .jira)
         #expect(n.group == NotificationGroup(id: "g1", size: 2, additionalActors: [NotificationActor(displayName: "User C")]))
+        #expect(n.cloudID == "cloud-1")
     }
 
     @Test("Null optionals")
