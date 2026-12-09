@@ -741,6 +741,8 @@ while !Task.isCancelled {
 | P1-12 | 번들 스크립트. `scripts/bundle.sh [debug\|release]`: `swift build -c <구성>` → `dist/Atlarm.app/Contents/{MacOS,Resources}` 생성 → 실행 파일·`Info.plist`·`AppIcon.icns`·`Resources/*` 복사 → `codesign --force --options runtime --entitlements Support/Atlarm.entitlements --sign "${CODESIGN_IDENTITY:--}" dist/Atlarm.app`. `scripts/run-dev.sh`: 실행 중인 앱 종료 → `bundle.sh debug` → `open dist/Atlarm.app`. 아이콘은 1024px PNG 한 장에서 `sips` + `iconutil`로 만든다 | `scripts/bundle.sh`, `scripts/run-dev.sh`, `Support/*` | `codesign --verify --deep --strict dist/Atlarm.app` 성공. `open dist/Atlarm.app`로 실행했을 때 Dock 아이콘이 없다 |
 | P1-13 | Phase 1 점검(수동). 점검표: (1) 잘못된 토큰 → 오류 문구 (2) 로그인 → 목록 표시 (3) 메뉴 막대 개수 = 목록 개수 (4) 행 클릭 (5) 읽음 버튼 (6) 그룹 알림 읽음 → 웹에서 그룹 전체가 읽음 (7) Wi-Fi 끔 → offline 아이콘, 켬 → 자동 복구 (8) 덮개를 닫았다 열면 바로 조회 (9) 앱 재시작 후 토큰 재입력 없이 조회, 시작 직후 배너 없음 (10) Keychain Access에서 항목 삭제 → BAD_CREDENTIALS 화면 (11) 팝오버에서 키 입력·포커스 이상 없음 (12) `ps -o rss= -p <pid>` 기록 | `docs/phase1-check.md` | 12개 항목 결과 기록. (11)이 실패하면 5.2의 재검토 조건 적용 |
 | P1-14 | **G3가 실패했을 때만.** 로그인 화면에 선택 입력 "사이트 호스트명" 추가 → 2.16의 힌트 추가 규칙으로 cloudId 확인 → 계정에 저장 | `LoginView`, `AccountStore` | 힌트를 넣은 뒤 목록이 웹 화면의 최신 알림과 같다 |
+| P1-15 | 버전 관리(P3-1을 앞당김): git tag `vX.Y.Z`(SemVer)가 기준이다. `bundle.sh`가 `git describe --tags`로 `CFBundleShortVersionString`, 커밋 수로 `CFBundleVersion`을 `Info.plist`에 넣는다. tag가 없으면 `0.0.0-dev`. `CHANGELOG.md`([Keep a Changelog](https://keepachangelog.com/) 형식, `## [Unreleased]` + 버전별 Added/Changed/Fixed) 시작 | `Info.plist`, About 화면, `CHANGELOG.md` | tag `v0.1.0`에서 빌드한 앱의 About에 `0.1.0`이 보인다 |
+| P1-16 | DMG 생성: `scripts/make-dmg.sh <버전>` → `dist/Atlarm-<버전>.dmg`. `hdiutil create -format UDZO`, 안에 `Atlarm.app`과 `/Applications` 심볼릭 링크(끌어다 놓기 설치). 서드파티 도구 없이 macOS 기본 도구만 쓴다 | `scripts/make-dmg.sh` | DMG를 열면 앱과 Applications 바로가기가 보이고, 끌어다 놓아 설치한 앱이 실행된다 |
 
 ### Phase 2 — Atlassify 동등
 
@@ -766,13 +768,13 @@ while !Task.isCancelled {
 | ID | 작업 | 완료 조건 |
 |---|---|---|
 | P3-0 | (사용자) A안/B안 결정(8.11). A안이면 Apple Developer Program 가입, "Developer ID Application" 인증서 발급, `xcrun notarytool store-credentials <프로필 이름>` 실행 | `security find-identity -v -p codesigning`에 Developer ID가 보인다 |
-| P3-1 | 버전 규칙: `Support/version.env`(`MARKETING_VERSION=0.1.0`, `BUILD_NUMBER=1`)를 `bundle.sh`가 `Info.plist`에 넣는다. `CHANGELOG.md` 시작. git tag는 `v0.1.0` 형식 | 앱의 About과 `Info.plist`의 버전이 `version.env`와 같다 |
+| P3-1 | P1-15로 옮겼다. 여기서는 릴리스 절차를 `docs/RELEASING.md`로 정리한다: `CHANGELOG.md`의 Unreleased를 새 버전으로 옮김 → 커밋 → tag push | 문서대로 `v0.1.1`을 한 번 릴리스해 본다 |
 | P3-2 | (A안) `scripts/release.sh`: `bundle.sh release` → `codesign --force --options runtime --timestamp --entitlements Support/Atlarm.entitlements --sign "$DEVELOPER_ID" dist/Atlarm.app` → `ditto -c -k --keepParent dist/Atlarm.app dist/Atlarm.zip` → `xcrun notarytool submit dist/Atlarm.zip --keychain-profile "$NOTARY_PROFILE" --wait` → `xcrun stapler staple dist/Atlarm.app` → zip을 다시 만들어 `dist/Atlarm-<버전>.zip` | `spctl --assess --type execute -vv dist/Atlarm.app`가 `accepted`, `source=Notarized Developer ID`. 다른 Mac에서 브라우저로 받아 경고 없이 실행된다 |
 | P3-3 | (B안, A안이어도 개발자용으로 유지) `scripts/install.sh`: `bundle.sh release` → 실행 중인 앱 종료 → `/Applications/Atlarm.app` 교체 → 실행 | 깨끗한 clone에서 `./scripts/install.sh` 한 번으로 설치·실행된다 |
 | P3-4 | `docs/INSTALL.md`(한국어): 설치, API token 발급(G2 결과 반영, 만료일 설정 안내), 첫 로그인, 알림 권한, 로그인 시 자동 실행, 업데이트 방법, 삭제 방법(앱, `defaults delete <bundle id>`, Keychain 항목) | 동료 1명이 문서만 보고 설치와 로그인을 끝낸다 |
 | P3-5 | 이전 안내를 `docs/INSTALL.md`에 추가: 기존 Electron 앱 종료 → 시스템 설정의 로그인 항목에서 제거 → 새 앱 설치 → 토큰 새로 입력(기존 앱의 토큰은 옮길 수 없음) → 기존 앱 삭제. 두 앱을 같이 켜 두면 알림이 두 번 뜨고 API 한도를 같이 쓴다는 점 명시 | 문서에 다섯 단계가 있다 |
-| P3-6 | 첫 릴리스: tag, GitHub Release 생성, zip 첨부(웹 화면에서 올리거나 `brew install gh` 후 `gh release create`). 릴리스 전에 `scripts/api-spike.sh` 실행 | Release 페이지에 파일이 있고, collaborator 계정으로 내려받아 실행된다 |
-| P3-7 | (선택) GitHub Actions: `macos-latest`에서 `swift build`, `swift test`. macOS 러너는 Linux 러너보다 사용 시간이 더 많이 차감되므로(현재 배율은 **미확인**) `pull_request`와 tag push에만 건다 | PR에 테스트 결과가 표시된다 |
+| P3-6 | 첫 릴리스: tag, GitHub Release 생성, DMG 첨부(A안이면 zip 대신 공증한 DMG)(웹 화면에서 올리거나 `brew install gh` 후 `gh release create`). 릴리스 전에 `scripts/api-spike.sh` 실행 | Release 페이지에 파일이 있고, collaborator 계정으로 내려받아 실행된다 |
+| P3-7 | GitHub Actions 릴리스 자동화(필수로 바꿈): `v*` tag push → `macos` 러너에서 `swift test` → `bundle.sh release` → (A안이면 서명·공증) → `make-dmg.sh` → `CHANGELOG.md`에서 해당 버전 부분을 뽑아 본문으로 GitHub Release 생성, DMG 첨부. PR에는 `swift build`·`swift test`만. 공개 저장소라 러너 비용은 없다(공개 저장소 무료 여부는 실행 전 확인) | tag push 한 번으로 Release 페이지에 DMG와 릴리스 노트가 생긴다 |
 | P3-8 | 8.10의 재검토 조건을 `README.md`의 "Roadmap"에 적어 둔다 | 문서에 조건이 있다 |
 
 ---
