@@ -2,14 +2,14 @@
 //
 // Usage: swift scripts/make-icon.swift [design] [output]
 //
-//   design   classic (default), monogram, alarm or pulse
+//   design   classic (default), monogram, alarm, pulse, letter or wordmark
 //   output   default: Support/AppIcon.png
 //
 // Drawn with Core Graphics paths only: SF Symbols may not be used in app icons, and the
 // icon must not contain Atlassian marks or resemble them (no blue gradient).
 import AppKit
 
-let designs = ["classic", "monogram", "alarm", "pulse"]
+let designs = ["classic", "monogram", "alarm", "pulse", "letter", "wordmark"]
 let arguments = Array(CommandLine.arguments.dropFirst())
 let design = arguments.first ?? "classic"
 let output = arguments.dropFirst().first ?? "Support/AppIcon.png"
@@ -247,7 +247,27 @@ func drawPulse() {
     context.fillEllipse(in: CGRect(x: center.x - 34, y: center.y - 34, width: 68, height: 68))
 }
 
+/// Flat background with centred text in the system font. `letter` = "A", `wordmark` = "Atlarm".
+func drawText(_ text: String, pointSize: CGFloat, kern: CGFloat) {
+    context.saveGState()
+    context.addPath(bodyPath)
+    context.clip()
+    context.setFillColor(color(0x18181B))
+    context.fill(body)
+    context.restoreGState()
+    let font = NSFont.systemFont(ofSize: pointSize, weight: .bold)
+    let attributes: [NSAttributedString.Key: Any] = [
+        .font: font, .foregroundColor: NSColor.white, .kern: kern,
+    ]
+    let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+    let bounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+    context.textPosition = CGPoint(x: 512 - bounds.midX, y: 512 - bounds.midY)
+    CTLineDraw(line, context)
+}
+
 switch design {
+case "letter": drawText("A", pointSize: 560, kern: 0)
+case "wordmark": drawText("Atlarm", pointSize: 210, kern: -6)
 case "monogram": drawMonogram()
 case "alarm": drawAlarm()
 case "pulse": drawPulse()
