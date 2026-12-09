@@ -22,9 +22,44 @@ struct ResponseTests {
         }
     }
 
-    @Test("MyNotifications decodes a page including null fields and unknown enum values")
-    func page() async throws {
+    @Test("MyNotifications decodes a captured, anonymized page (Phase 0, routed fetch)")
+    func capturedPage() async throws {
         let stub = makeStubbedClient { try respond($0, body: fixture("my-notifications-page1")) }
+        let page = try await stub.client.myNotifications(
+            credentials, after: nil, flat: false, readState: nil, cloudID: "00000000-0000-0000-0000-00000000c10d")
+
+        #expect(page.unseenNotificationCount == 42)
+        #expect(page.hasNextPage)
+        #expect(page.endCursor == page.nodes.last?.headNotification.notificationId)
+        #expect(page.nodes.count == 5)
+        #expect(page.nodes.map(\.groupSize) == [22, 14, 20, 18, 16])
+        #expect(page.nodes.map(\.headNotification.content.type) == ["created", "created", "updated", "mentioned", "updated"])
+        #expect(page.nodes.map(\.headNotification.category) == [.watching, .direct, .direct, .direct, .watching])
+
+        let first = page.nodes[0]
+        #expect(first.groupId == "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:issue/10001")
+        #expect(first.additionalActors.count == 4)
+        #expect(first.headNotification.timestamp == "2026-12-02T04:21:31.327Z")
+        #expect(first.headNotification.content.path?.first?.title == "PROJ-1")
+        #expect(first.headNotification.content.path?.first?.iconUrl == nil)
+        #expect(first.headNotification.content.actor?.displayName == "User B")
+
+        // A site-relative icon URL, as sent by the API.
+        #expect(page.nodes[3].headNotification.content.entity?.iconUrl?.hasPrefix("/rest/") == true)
+
+        // No subProduct: Jira notifications need the project type lookup (plan 2.6).
+        let keys = first.headNotification.analyticsAttributes?.compactMap(\.key) ?? []
+        #expect(keys == ["messageTemplateId", "messageTriggerId", "cloudId", "objectResourceId",
+                         "registrationProduct", "registrationName", "registrationOwner", "servedBy"])
+        let templates = page.nodes.map { node in
+            node.headNotification.analyticsAttributes?.first { $0.key == "messageTemplateId" }?.value
+        }
+        #expect(templates == ["jira-issue-comment", "jira-issue-comment", "jira-issue-update", "jira-issue-mention", "jira-issue-update"])
+    }
+
+    @Test("MyNotifications decodes null fields and unknown enum values")
+    func edgeCasePage() async throws {
+        let stub = makeStubbedClient { try respond($0, body: fixture("my-notifications-edge-cases")) }
         let page = try await stub.client.myNotifications(credentials, after: nil, flat: false, readState: .unread, cloudID: nil)
 
         #expect(page.unseenNotificationCount == 3)
@@ -49,13 +84,14 @@ struct ResponseTests {
         #expect(nulls.headNotification.analyticsAttributes == nil)
     }
 
-    @Test("Empty page")
+    @Test("Empty page (captured from an unscoped fetch on a tenant that needs routing)")
     func emptyPage() async throws {
         let stub = makeStubbedClient { try respond($0, body: fixture("my-notifications-empty")) }
         let page = try await stub.client.myNotifications(credentials, after: nil, flat: false, readState: nil, cloudID: nil)
         #expect(page.nodes.isEmpty)
         #expect(page.endCursor == nil)
-        #expect(page.hasNextPage)
+        #expect(page.unseenNotificationCount == 0)
+        #expect(!page.hasNextPage)
     }
 
     @Test("Group notification IDs")
@@ -71,9 +107,16 @@ struct ResponseTests {
         try await stub.client.markAsRead(credentials, ids: ["notification-0001"], cloudID: nil)
     }
 
-    @Test("Cloud IDs are keyed by lower-cased hostname and skip nulls")
+    @Test("Cloud IDs for a host name (captured)")
     func cloudIDs() async throws {
         let stub = makeStubbedClient { try respond($0, body: fixture("cloud-ids")) }
+        let ids = try await stub.client.cloudIDs(credentials, hostnames: ["example.atlassian.net"])
+        #expect(ids == ["example.atlassian.net": "00000000-0000-0000-0000-00000000c10d"])
+    }
+
+    @Test("Cloud IDs are keyed by lower-cased hostname and skip nulls")
+    func cloudIDEdgeCases() async throws {
+        let stub = makeStubbedClient { try respond($0, body: fixture("cloud-ids-edge-cases")) }
         let ids = try await stub.client.cloudIDs(credentials, hostnames: ["example.atlassian.net"])
         #expect(ids == ["example.atlassian.net": "00000000-0000-0000-0000-00000000c10d"])
     }

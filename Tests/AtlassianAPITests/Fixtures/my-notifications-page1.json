@@ -1,98 +1,454 @@
 {
   "data": {
     "notifications": {
-      "unseenNotificationCount": 3,
+      "unseenNotificationCount": 42,
       "notificationFeed": {
-        "pageInfo": { "hasNextPage": true, "endCursor": "cursor-1" },
+        "pageInfo": {
+          "hasNextPage": true,
+          "endCursor": "YXJpOmNsb3VkOnBvc3Qtb2ZmaWNlOjp0cmlnZ2VyL2ppcmEtaXNzdWUtdXBkYXRlLzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDF8YXJpOmNsb3VkOmlkZW50aXR5Ojp1c2VyLzAwMDAwMDowMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDF8MjAyNi0xMi0wMlQwMjoyNjoyNi40NDBa"
+        },
         "nodes": [
           {
-            "groupId": "group-0001",
-            "groupSize": 3,
+            "groupId": "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:issue/10001",
+            "groupSize": 22,
             "additionalActors": [
-              { "displayName": "User B", "avatarURL": "https://example.com/avatar.png" },
-              { "displayName": "User C", "avatarURL": null }
+              {
+                "displayName": "User B",
+                "avatarURL": "https://example.com/avatar.png"
+              },
+              {
+                "displayName": "User C",
+                "avatarURL": "https://example.com/avatar.png"
+              },
+              {
+                "displayName": "User D",
+                "avatarURL": "https://example.com/avatar.png"
+              },
+              {
+                "displayName": "User E",
+                "avatarURL": "https://example.com/avatar.png"
+              }
             ],
             "headNotification": {
-              "notificationId": "notification-0001",
-              "timestamp": "2026-12-08T10:15:30.123Z",
-              "readState": "unread",
-              "category": "direct",
-              "content": {
-                "type": "jira:issue:comment",
-                "message": "User B mentioned you on an issue",
-                "url": "https://example.atlassian.net/browse/PROJ-1?focusedCommentId=1",
-                "bodyItems": [
-                  {
-                    "appearance": "QUOTED",
-                    "author": { "actorType": "USER", "ari": "ari:cloud:identity::user/0", "avatarURL": "https://example.com/avatar.png", "displayName": "User B" },
-                    "document": { "data": "{}", "format": "ADF" }
-                  }
-                ],
-                "entity": {
-                  "title": "Sample issue title",
-                  "iconUrl": "https://example.com/avatar.png",
-                  "url": "https://example.atlassian.net/browse/PROJ-1"
-                },
-                "path": [
-                  { "title": "PROJ-1", "iconUrl": null, "url": "https://example.atlassian.net/browse/PROJ-1" }
-                ],
-                "actor": { "displayName": "User B", "avatarURL": "https://example.com/avatar.png" }
-              },
-              "analyticsAttributes": [
-                { "key": "registrationProduct", "value": "jira" },
-                { "key": "subProduct", "value": "software" }
-              ]
-            }
-          },
-          {
-            "groupId": "group-0002",
-            "groupSize": 1,
-            "additionalActors": [],
-            "headNotification": {
-              "notificationId": "notification-0002",
-              "timestamp": "2026-12-08T09:00:00Z",
+              "notificationId": "YXJpOmNsb3VkOnBvc3Qtb2ZmaWNlOjp0cmlnZ2VyL2ppcmEtaXNzdWUtY29tbWVudC8wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAyfGFyaTpjbG91ZDppZGVudGl0eTo6dXNlci8wMDAwMDA6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxfDIwMjYtMTItMDJUMDQ6MjE6MzEuMzI3Wg==",
+              "timestamp": "2026-12-02T04:21:31.327Z",
               "readState": "unread",
               "category": "watching",
               "content": {
-                "type": "bitbucket:pullrequest:comment",
-                "message": "User C replied to a pull request",
-                "url": "https://bitbucket.org/example-workspace/example-repo/pull-requests/1",
-                "bodyItems": null,
+                "type": "created",
+                "message": "Sample localized message 1",
+                "url": "https://example.atlassian.net/browse/PROJ-1?focusedCommentId=20001&action=REPLY_TO_COMMENT&page=com.atlassian.jira.plugin.system.issuetabpanels%3Acomment-tabpanel#comment-20001",
+                "bodyItems": [
+                  {
+                    "appearance": "PRIMARY",
+                    "author": null,
+                    "document": {
+                      "data": "{}",
+                      "format": "ADF"
+                    }
+                  }
+                ],
                 "entity": {
-                  "title": "Sample pull request",
-                  "iconUrl": null,
-                  "url": "https://bitbucket.org/example-workspace/example-repo/pull-requests/1"
+                  "title": "Sample issue title 1",
+                  "iconUrl": "https://example.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10000?size=medium",
+                  "url": "https://example.atlassian.net/browse/PROJ-1?focusedCommentId=20001&action=REPLY_TO_COMMENT&page=com.atlassian.jira.plugin.system.issuetabpanels%3Acomment-tabpanel#comment-20001"
                 },
-                "path": [],
-                "actor": { "displayName": "User C", "avatarURL": null }
+                "path": [
+                  {
+                    "title": "PROJ-1",
+                    "iconUrl": null,
+                    "url": "https://example.atlassian.net/browse/PROJ-1?focusedCommentId=20001&action=REPLY_TO_COMMENT&page=com.atlassian.jira.plugin.system.issuetabpanels%3Acomment-tabpanel#comment-20001"
+                  }
+                ],
+                "actor": {
+                  "displayName": "User B",
+                  "avatarURL": "https://example.com/avatar.png"
+                }
               },
               "analyticsAttributes": [
-                { "key": "registrationProduct", "value": "Bitbucket" }
+                {
+                  "key": "messageTemplateId",
+                  "value": "jira-issue-comment"
+                },
+                {
+                  "key": "messageTriggerId",
+                  "value": "ari:cloud:post-office::trigger/jira-issue-comment/0000000000000000000000000000000000000000000000000000000000000002"
+                },
+                {
+                  "key": "cloudId",
+                  "value": "00000000-0000-0000-0000-00000000c10d"
+                },
+                {
+                  "key": "objectResourceId",
+                  "value": "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:comment/20001"
+                },
+                {
+                  "key": "registrationProduct",
+                  "value": "jira"
+                },
+                {
+                  "key": "registrationName",
+                  "value": "streamhub-jira-comment-create"
+                },
+                {
+                  "key": "registrationOwner",
+                  "value": "jira-pulsar"
+                },
+                {
+                  "key": "servedBy",
+                  "value": "post-office"
+                }
               ]
             }
           },
           {
-            "groupId": "group-0003",
-            "groupSize": 1,
+            "groupId": "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:issue/10002",
+            "groupSize": 14,
+            "additionalActors": [
+              {
+                "displayName": "User B",
+                "avatarURL": "https://example.com/avatar.png"
+              }
+            ],
             "headNotification": {
-              "notificationId": "notification-0003",
-              "timestamp": "2026-12-07T23:59:59+09:00",
-              "readState": "something-new",
-              "category": "something-new",
+              "notificationId": "YXJpOmNsb3VkOnBvc3Qtb2ZmaWNlOjp0cmlnZ2VyL2ppcmEtaXNzdWUtY29tbWVudC8wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAzfGFyaTpjbG91ZDppZGVudGl0eTo6dXNlci8wMDAwMDA6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxfDIwMjYtMTItMDJUMDM6NDY6NTQuODA5Wg==",
+              "timestamp": "2026-12-02T03:46:54.809Z",
+              "readState": "read",
+              "category": "direct",
               "content": {
-                "type": "confluence:page:share",
-                "message": "User D shared a page with you",
-                "url": null,
-                "entity": null,
-                "path": null,
-                "actor": { "displayName": null, "avatarURL": null }
+                "type": "created",
+                "message": "Sample localized message 2",
+                "url": "https://example.atlassian.net/browse/PROJ-2?focusedCommentId=20002&action=REPLY_TO_COMMENT&page=com.atlassian.jira.plugin.system.issuetabpanels%3Acomment-tabpanel#comment-20002",
+                "bodyItems": [
+                  {
+                    "appearance": "PRIMARY",
+                    "author": null,
+                    "document": {
+                      "data": "{}",
+                      "format": "ADF"
+                    }
+                  }
+                ],
+                "entity": {
+                  "title": "Sample issue title 2",
+                  "iconUrl": "https://example.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10000?size=medium",
+                  "url": "https://example.atlassian.net/browse/PROJ-2?focusedCommentId=20002&action=REPLY_TO_COMMENT&page=com.atlassian.jira.plugin.system.issuetabpanels%3Acomment-tabpanel#comment-20002"
+                },
+                "path": [
+                  {
+                    "title": "PROJ-2",
+                    "iconUrl": null,
+                    "url": "https://example.atlassian.net/browse/PROJ-2?focusedCommentId=20002&action=REPLY_TO_COMMENT&page=com.atlassian.jira.plugin.system.issuetabpanels%3Acomment-tabpanel#comment-20002"
+                  }
+                ],
+                "actor": {
+                  "displayName": "User B",
+                  "avatarURL": "https://example.com/avatar.png"
+                }
               },
-              "analyticsAttributes": null
+              "analyticsAttributes": [
+                {
+                  "key": "messageTemplateId",
+                  "value": "jira-issue-comment"
+                },
+                {
+                  "key": "messageTriggerId",
+                  "value": "ari:cloud:post-office::trigger/jira-issue-comment/0000000000000000000000000000000000000000000000000000000000000003"
+                },
+                {
+                  "key": "cloudId",
+                  "value": "00000000-0000-0000-0000-00000000c10d"
+                },
+                {
+                  "key": "objectResourceId",
+                  "value": "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:comment/20002"
+                },
+                {
+                  "key": "registrationProduct",
+                  "value": "jira"
+                },
+                {
+                  "key": "registrationName",
+                  "value": "streamhub-jira-comment-create"
+                },
+                {
+                  "key": "registrationOwner",
+                  "value": "jira-pulsar"
+                },
+                {
+                  "key": "servedBy",
+                  "value": "post-office"
+                }
+              ]
+            }
+          },
+          {
+            "groupId": "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:issue/10003",
+            "groupSize": 20,
+            "additionalActors": [
+              {
+                "displayName": "User F",
+                "avatarURL": "https://example.com/avatar.png"
+              },
+              {
+                "displayName": "User B",
+                "avatarURL": "https://example.com/avatar.png"
+              },
+              {
+                "displayName": "User G",
+                "avatarURL": "https://example.com/avatar.png"
+              }
+            ],
+            "headNotification": {
+              "notificationId": "YXJpOmNsb3VkOnBvc3Qtb2ZmaWNlOjp0cmlnZ2VyL2ppcmEtaXNzdWUtdXBkYXRlLzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDR8YXJpOmNsb3VkOmlkZW50aXR5Ojp1c2VyLzAwMDAwMDowMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDF8MjAyNi0xMi0wMlQwMjo0NToyMC45MzRa",
+              "timestamp": "2026-12-02T02:45:20.934Z",
+              "readState": "read",
+              "category": "direct",
+              "content": {
+                "type": "updated",
+                "message": "Sample localized message 3",
+                "url": "https://example.atlassian.net/browse/PROJ-3",
+                "bodyItems": null,
+                "entity": {
+                  "title": "Sample issue title 3",
+                  "iconUrl": "https://example.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10000?size=medium",
+                  "url": "https://example.atlassian.net/browse/PROJ-3"
+                },
+                "path": [
+                  {
+                    "title": "PROJ-3",
+                    "iconUrl": null,
+                    "url": "https://example.atlassian.net/browse/PROJ-3"
+                  }
+                ],
+                "actor": {
+                  "displayName": "User F",
+                  "avatarURL": "https://example.com/avatar.png"
+                }
+              },
+              "analyticsAttributes": [
+                {
+                  "key": "messageTemplateId",
+                  "value": "jira-issue-update"
+                },
+                {
+                  "key": "messageTriggerId",
+                  "value": "ari:cloud:post-office::trigger/jira-issue-update/0000000000000000000000000000000000000000000000000000000000000004"
+                },
+                {
+                  "key": "cloudId",
+                  "value": "00000000-0000-0000-0000-00000000c10d"
+                },
+                {
+                  "key": "objectResourceId",
+                  "value": "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:issue/10003"
+                },
+                {
+                  "key": "registrationProduct",
+                  "value": "jira"
+                },
+                {
+                  "key": "registrationName",
+                  "value": "streamhub-jira-issue-update"
+                },
+                {
+                  "key": "registrationOwner",
+                  "value": "jira-pulsar"
+                },
+                {
+                  "key": "servedBy",
+                  "value": "post-office"
+                }
+              ]
+            }
+          },
+          {
+            "groupId": "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:issue/10004",
+            "groupSize": 18,
+            "additionalActors": [
+              {
+                "displayName": "User B",
+                "avatarURL": "https://example.com/avatar.png"
+              },
+              {
+                "displayName": "User H",
+                "avatarURL": "https://example.com/avatar.png"
+              },
+              {
+                "displayName": "User I",
+                "avatarURL": "https://example.com/avatar.png"
+              }
+            ],
+            "headNotification": {
+              "notificationId": "YXJpOmNsb3VkOnBvc3Qtb2ZmaWNlOjp0cmlnZ2VyL2ppcmEtaXNzdWUtbWVudGlvbi8wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA1fGFyaTpjbG91ZDppZGVudGl0eTo6dXNlci8wMDAwMDA6MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxfDIwMjYtMTItMDJUMDI6Mjc6MDQuMDA2Wg==",
+              "timestamp": "2026-12-02T02:27:04.006Z",
+              "readState": "read",
+              "category": "direct",
+              "content": {
+                "type": "mentioned",
+                "message": "Sample localized message 4",
+                "url": "https://example.atlassian.net/browse/PROJ-4?focusedCommentId=20003&sourceType=mention&action=REPLY_TO_COMMENT&page=com.atlassian.jira.plugin.system.issuetabpanels%3Acomment-tabpanel#comment-20003",
+                "bodyItems": [
+                  {
+                    "appearance": "PRIMARY",
+                    "author": null,
+                    "document": {
+                      "data": "{}",
+                      "format": "ADF"
+                    }
+                  }
+                ],
+                "entity": {
+                  "title": "Sample issue title 4",
+                  "iconUrl": "/rest/api/2/universal_avatar/view/type/issuetype/avatar/10000?size=medium",
+                  "url": "https://example.atlassian.net/browse/PROJ-4?focusedCommentId=20003&sourceType=mention&action=REPLY_TO_COMMENT&page=com.atlassian.jira.plugin.system.issuetabpanels%3Acomment-tabpanel#comment-20003"
+                },
+                "path": [
+                  {
+                    "title": "PROJ-4",
+                    "iconUrl": null,
+                    "url": "https://example.atlassian.net/browse/PROJ-4?focusedCommentId=20003&sourceType=mention&action=REPLY_TO_COMMENT&page=com.atlassian.jira.plugin.system.issuetabpanels%3Acomment-tabpanel#comment-20003"
+                  }
+                ],
+                "actor": {
+                  "displayName": "User H",
+                  "avatarURL": "https://example.com/avatar.png"
+                }
+              },
+              "analyticsAttributes": [
+                {
+                  "key": "messageTemplateId",
+                  "value": "jira-issue-mention"
+                },
+                {
+                  "key": "messageTriggerId",
+                  "value": "ari:cloud:post-office::trigger/jira-issue-mention/0000000000000000000000000000000000000000000000000000000000000005"
+                },
+                {
+                  "key": "cloudId",
+                  "value": "00000000-0000-0000-0000-00000000c10d"
+                },
+                {
+                  "key": "objectResourceId",
+                  "value": "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:comment/20003"
+                },
+                {
+                  "key": "registrationProduct",
+                  "value": "jira"
+                },
+                {
+                  "key": "registrationName",
+                  "value": "streamhub-jira-comment-mention"
+                },
+                {
+                  "key": "registrationOwner",
+                  "value": "jira-pulsar"
+                },
+                {
+                  "key": "servedBy",
+                  "value": "post-office"
+                }
+              ]
+            }
+          },
+          {
+            "groupId": "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:issue/10005",
+            "groupSize": 16,
+            "additionalActors": [
+              {
+                "displayName": "User H",
+                "avatarURL": "https://example.com/avatar.png"
+              },
+              {
+                "displayName": "User B",
+                "avatarURL": "https://example.com/avatar.png"
+              }
+            ],
+            "headNotification": {
+              "notificationId": "YXJpOmNsb3VkOnBvc3Qtb2ZmaWNlOjp0cmlnZ2VyL2ppcmEtaXNzdWUtdXBkYXRlLzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDF8YXJpOmNsb3VkOmlkZW50aXR5Ojp1c2VyLzAwMDAwMDowMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDF8MjAyNi0xMi0wMlQwMjoyNjoyNi40NDBa",
+              "timestamp": "2026-12-02T02:26:26.440Z",
+              "readState": "read",
+              "category": "watching",
+              "content": {
+                "type": "updated",
+                "message": "Sample localized message 5",
+                "url": "https://example.atlassian.net/browse/PROJ-5",
+                "bodyItems": null,
+                "entity": {
+                  "title": "Sample issue title 5",
+                  "iconUrl": "https://example.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10000?size=medium",
+                  "url": "https://example.atlassian.net/browse/PROJ-5"
+                },
+                "path": [
+                  {
+                    "title": "PROJ-5",
+                    "iconUrl": null,
+                    "url": "https://example.atlassian.net/browse/PROJ-5"
+                  }
+                ],
+                "actor": {
+                  "displayName": "User H",
+                  "avatarURL": "https://example.com/avatar.png"
+                }
+              },
+              "analyticsAttributes": [
+                {
+                  "key": "messageTemplateId",
+                  "value": "jira-issue-update"
+                },
+                {
+                  "key": "messageTriggerId",
+                  "value": "ari:cloud:post-office::trigger/jira-issue-update/0000000000000000000000000000000000000000000000000000000000000001"
+                },
+                {
+                  "key": "cloudId",
+                  "value": "00000000-0000-0000-0000-00000000c10d"
+                },
+                {
+                  "key": "objectResourceId",
+                  "value": "ari:cloud:jira:00000000-0000-0000-0000-00000000c10d:issue/10005"
+                },
+                {
+                  "key": "registrationProduct",
+                  "value": "jira"
+                },
+                {
+                  "key": "registrationName",
+                  "value": "streamhub-jira-issue-update"
+                },
+                {
+                  "key": "registrationOwner",
+                  "value": "jira-pulsar"
+                },
+                {
+                  "key": "servedBy",
+                  "value": "post-office"
+                }
+              ]
             }
           }
         ]
       }
     }
   },
-  "extensions": { "notifications": { "response_info": { "responseSize": 3 } } }
+  "extensions": {
+    "notifications": {
+      "query_info": {
+        "methods": [
+          {
+            "name": "unseenNotificationCount"
+          },
+          {
+            "name": "notificationFeed"
+          }
+        ],
+        "operationName": "MyNotifications",
+        "isFetchingContent": true
+      },
+      "servedBy": "post-office",
+      "response_info": {
+        "responseSize": 5
+      }
+    }
+  }
 }
