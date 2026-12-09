@@ -1,0 +1,11 @@
+{
+  "data": {
+    "notifications": {
+      "unseenNotificationCount": 0,
+      "notificationFeed": {
+        "pageInfo": { "hasNextPage": true, "endCursor": null },
+        "nodes": []
+      }
+    }
+  }
+}

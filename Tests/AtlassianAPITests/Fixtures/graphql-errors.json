@@ -1,0 +1,6 @@
+{
+  "errors": [
+    { "message": "Sample error message", "extensions": { "errorType": "SampleError" } }
+  ],
+  "data": null
+}

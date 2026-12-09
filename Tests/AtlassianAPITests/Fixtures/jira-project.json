@@ -1,0 +1,7 @@
+{
+  "self": "https://api.atlassian.com/ex/jira/00000000-0000-0000-0000-00000000c10d/rest/api/3/project/10000",
+  "id": "10000",
+  "key": "PROJ",
+  "name": "Sample project",
+  "projectTypeKey": "service_desk"
+}

@@ -1,0 +1,11 @@
+{
+  "data": {
+    "me": {
+      "user": {
+        "accountId": "000000:00000000-0000-0000-0000-000000000001",
+        "name": "User A",
+        "picture": "https://example.com/avatar.png"
+      }
+    }
+  }
+}

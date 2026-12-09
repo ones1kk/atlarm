@@ -1,0 +1,98 @@
+{
+  "data": {
+    "notifications": {
+      "unseenNotificationCount": 3,
+      "notificationFeed": {
+        "pageInfo": { "hasNextPage": true, "endCursor": "cursor-1" },
+        "nodes": [
+          {
+            "groupId": "group-0001",
+            "groupSize": 3,
+            "additionalActors": [
+              { "displayName": "User B", "avatarURL": "https://example.com/avatar.png" },
+              { "displayName": "User C", "avatarURL": null }
+            ],
+            "headNotification": {
+              "notificationId": "notification-0001",
+              "timestamp": "2026-12-08T10:15:30.123Z",
+              "readState": "unread",
+              "category": "direct",
+              "content": {
+                "type": "jira:issue:comment",
+                "message": "User B mentioned you on an issue",
+                "url": "https://example.atlassian.net/browse/PROJ-1?focusedCommentId=1",
+                "bodyItems": [
+                  {
+                    "appearance": "QUOTED",
+                    "author": { "actorType": "USER", "ari": "ari:cloud:identity::user/0", "avatarURL": "https://example.com/avatar.png", "displayName": "User B" },
+                    "document": { "data": "{}", "format": "ADF" }
+                  }
+                ],
+                "entity": {
+                  "title": "Sample issue title",
+                  "iconUrl": "https://example.com/avatar.png",
+                  "url": "https://example.atlassian.net/browse/PROJ-1"
+                },
+                "path": [
+                  { "title": "PROJ-1", "iconUrl": null, "url": "https://example.atlassian.net/browse/PROJ-1" }
+                ],
+                "actor": { "displayName": "User B", "avatarURL": "https://example.com/avatar.png" }
+              },
+              "analyticsAttributes": [
+                { "key": "registrationProduct", "value": "jira" },
+                { "key": "subProduct", "value": "software" }
+              ]
+            }
+          },
+          {
+            "groupId": "group-0002",
+            "groupSize": 1,
+            "additionalActors": [],
+            "headNotification": {
+              "notificationId": "notification-0002",
+              "timestamp": "2026-12-08T09:00:00Z",
+              "readState": "unread",
+              "category": "watching",
+              "content": {
+                "type": "bitbucket:pullrequest:comment",
+                "message": "User C replied to a pull request",
+                "url": "https://bitbucket.org/example-workspace/example-repo/pull-requests/1",
+                "bodyItems": null,
+                "entity": {
+                  "title": "Sample pull request",
+                  "iconUrl": null,
+                  "url": "https://bitbucket.org/example-workspace/example-repo/pull-requests/1"
+                },
+                "path": [],
+                "actor": { "displayName": "User C", "avatarURL": null }
+              },
+              "analyticsAttributes": [
+                { "key": "registrationProduct", "value": "Bitbucket" }
+              ]
+            }
+          },
+          {
+            "groupId": "group-0003",
+            "groupSize": 1,
+            "headNotification": {
+              "notificationId": "notification-0003",
+              "timestamp": "2026-12-07T23:59:59+09:00",
+              "readState": "something-new",
+              "category": "something-new",
+              "content": {
+                "type": "confluence:page:share",
+                "message": "User D shared a page with you",
+                "url": null,
+                "entity": null,
+                "path": null,
+                "actor": { "displayName": null, "avatarURL": null }
+              },
+              "analyticsAttributes": null
+            }
+          }
+        ]
+      }
+    }
+  },
+  "extensions": { "notifications": { "response_info": { "responseSize": 3 } } }
+}

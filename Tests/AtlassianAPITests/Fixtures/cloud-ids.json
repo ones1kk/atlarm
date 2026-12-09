@@ -1,0 +1,9 @@
+{
+  "data": {
+    "tenantContexts": [
+      { "cloudId": "00000000-0000-0000-0000-00000000c10d", "hostName": "Example.atlassian.net" },
+      null,
+      { "cloudId": null, "hostName": "unknown.example.com" }
+    ]
+  }
+}

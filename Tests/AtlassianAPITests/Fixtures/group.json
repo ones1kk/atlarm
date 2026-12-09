@@ -1,0 +1,13 @@
+{
+  "data": {
+    "notifications": {
+      "notificationGroup": {
+        "nodes": [
+          { "notificationId": "notification-0001", "readState": "unread" },
+          { "notificationId": "notification-0011", "readState": "unread" },
+          { "notificationId": "notification-0012", "readState": "unread" }
+        ]
+      }
+    }
+  }
+}
