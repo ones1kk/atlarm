@@ -12,9 +12,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var accountStore: AccountStore!
     private var notificationStore: NotificationStore!
     private var navigation = NavigationModel()
+    // The window has its own route so the popover and the window can show different screens.
+    private var windowNavigation = NavigationModel()
     private var scheduler: PollingScheduler!
     private var statusItem: StatusItemController!
     private var popover: PopoverController!
+    private var mainWindow: MainWindowController!
     private var networkMonitor: NetworkMonitor!
     private var wakeObserver: WakeObserver!
     private var presenter: (any NotificationPresenting)!
@@ -23,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let bundleID = Bundle.main.bundleIdentifier
         let appName = AppInfo.name
         let client = AtlassianClient()
+        NSApp.mainMenu = MainMenu.make(appName: appName)
         let linkOpener = WorkspaceLinkOpener()
 
         accountStore = AccountStore(
@@ -61,8 +65,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 NSHostingController(rootView: RootView(
                     accounts: accountStore, store: notificationStore, navigation: navigation, actions: actions))
             },
-            onShow: { [weak self] in self?.popoverDidShow() },
+            onShow: { [weak self] in self?.contentDidShow() },
             onClose: { [weak self] in self?.navigation.reset() })
+
+        mainWindow = MainWindowController(
+            title: appName,
+            makeContent: { [unowned self] in
+                NSHostingController(rootView: RootView(
+                    accounts: accountStore, store: notificationStore, navigation: windowNavigation, actions: actions))
+            },
+            onShow: { [weak self] in self?.contentDidShow() },
+            onClose: { [weak self] in self?.windowNavigation.reset() })
 
         statusItem = StatusItemController(
             store: notificationStore,
@@ -84,6 +97,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         networkMonitor.start()
         wakeObserver.start()
         scheduler.start()
+
+        if MainWindowPolicy.showsAtLaunch(accountCount: accountStore.accounts.count) {
+            mainWindow.show()
+        }
+    }
+
+    /// Opening the app again from Finder, Launchpad or Spotlight while it runs.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        mainWindow.show()
+        return false
+    }
+
+    /// Closing the window leaves the app running in the menu bar.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -92,7 +120,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         wakeObserver?.stop()
     }
 
-    private func popoverDidShow() {
+    private func contentDidShow() {
         if PollingScheduler.isStale(lastSuccess: notificationStore.lastSuccessfulRefresh, now: Date()) {
             scheduler.triggerNow()
         }

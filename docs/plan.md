@@ -477,7 +477,7 @@ public protocol AtlassianClientProtocol: Sendable {
 | Policy | `NewNotificationDetector` (2.11 + the baseline rule in 3.2), `StatusSnapshot { count, hasMore, hasAnyError, isOnline }` and `StatusPresentation` (title and icon decision in 2.12), `ShortcutRouter` (the 2.14 table as a pure function: `(key, modifiers, context) -> ShortcutAction?`), `PollingScheduler` |
 | Ports to the outside | `TokenStore`, `NotificationPresenting`, `LinkOpening`, `SoundPlaying`, `LoginItemControlling`, `KeyValueStoring` (UserDefaults abstraction) |
 
-**NotifierPlatform**: `KeychainTokenStore`, `UserNotificationPresenter`, `WorkspaceLinkOpener`, `SystemSoundPlayer`, `LoginItemController`, `GlobalHotKey`, `NetworkMonitor` (`NWPathMonitor`), `WakeObserver`, `StatusItemController`, `PopoverController`, `KeyEventMonitor`
+**NotifierPlatform**: `KeychainTokenStore`, `UserNotificationPresenter`, `WorkspaceLinkOpener`, `SystemSoundPlayer`, `LoginItemController`, `GlobalHotKey`, `NetworkMonitor` (`NWPathMonitor`), `WakeObserver`, `StatusItemController`, `PopoverController`, `MainWindowController`, `MainMenu`, `KeyEventMonitor`
 
 **NotifierUI**: `RootView` (Route switching), `LoginView`, `NotificationListView`, `AccountSectionView`, `ProductSectionView`, `NotificationRowView`, `FiltersView`, `SettingsView`, `AccountsView`, `ManageAccountView`, `ToolbarView` (bottom toolbar), `StateViews` (all read / error / loading)
 
@@ -535,11 +535,13 @@ Put a non-affiliation disclaimer in the README and the About screen (see README)
 
 - `Info.plist`: `LSUIElement = true` (no Dock icon), `CFBundleIdentifier`, `CFBundleShortVersionString`, `CFBundleVersion`, `LSMinimumSystemVersion = 14.0`, `NSHumanReadableCopyright`
 - Use an AppKit entry point instead of the SwiftUI `App` lifecycle, because there is no `Scene` to show. Views are hosted in `NSHostingController`
+- Main window (`MainWindowController`): the same `RootView` in a regular window with its own `NavigationModel`. It opens at launch when no account is signed in (`MainWindowPolicy`), and whenever the app is opened again while running (`applicationShouldHandleReopen`, e.g. from Finder, Launchpad or Spotlight). The menu bar item can be hidden by a crowded menu bar, the notch or the macOS menu bar settings, so the app must not be reachable only through it. The app stays `.accessory`: `NSApp.activate(ignoringOtherApps: true)` + `makeKeyAndOrderFront` brings the window to the front at launch and on reopen. Closing the window keeps the app running
+- Main menu (`MainMenu`): never shown in an accessory app, but AppKit sends Cmd+X/C/V/A/Z, Cmd+W and Cmd+Q through its key equivalents. Without it, pasting into text fields does not work
 - Running without a bundle (`swift run Atlarm`) must not crash: if `Bundle.main.bundleIdentifier == nil`, `UserNotificationPresenter` and `LoginItemController` are swapped for implementations that do nothing (`UNUserNotificationCenter.current()` terminates the process with an exception when called without a bundle)
 
 ### 8.2 Status icon (`StatusItemController`)
 
-- `NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)`
+- `NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)`, `autosaveName = "AtlarmStatusItem"`, then `isVisible = true`
 - Icons (SF Symbols): idle `bell` (template), active `bell.badge.fill` (palette rendering, `controlAccentColor` on the badge), offline `bell.slash` (template), error `exclamationmark.triangle` (template). If `useUnreadActiveIcon` is off, idle instead of active
 - Title: `StatusPresentation.title(snapshot, settings)` (2.12)
 - Left click: open/close the popover. Right click or Control-click: menu — Show/Hide, Refresh, Open My Notifications, Reset…, About, Quit (`Cmd+Q`)

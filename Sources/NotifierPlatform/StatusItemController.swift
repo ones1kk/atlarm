@@ -4,6 +4,8 @@ import NotifierCore
 /// Menu bar item: icon, unread count, left click to toggle, right click for the menu (plan 8.2).
 @MainActor
 public final class StatusItemController: NSObject {
+    public static let autosaveName = "AtlarmStatusItem"
+
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let store: NotificationStore
     private let appName: String
@@ -25,6 +27,10 @@ public final class StatusItemController: NSObject {
         self.onQuit = onQuit
         super.init()
 
+        // A fixed name keeps the position the user chose across launches. Set before `isVisible`,
+        // which is stored under this name.
+        statusItem.autosaveName = Self.autosaveName
+        statusItem.isVisible = true
         if let button = statusItem.button {
             button.target = self
             button.action = #selector(buttonClicked(_:))

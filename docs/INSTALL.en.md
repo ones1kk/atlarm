@@ -22,6 +22,8 @@ Atlarm is in early development. Features and installation steps may change.
 4. Open Atlarm from the Applications folder. The first time, the Gatekeeper warning below appears
 
 Atlarm is a menu bar app, so it has no Dock icon. Once running, a bell icon appears in the menu bar.
+If no account is signed in, a sign-in window opens as well. If you cannot see the icon (a full menu bar or the notch can hide it),
+open Atlarm again from the Applications folder or Launchpad to get a window with the same content. Closing the window keeps Atlarm running in the menu bar.
 
 ### If you see an "unidentified developer" warning
 
@@ -58,7 +60,7 @@ calendar helps.
 
 ## First sign-in
 
-1. Click the bell icon in the menu bar
+1. Use the sign-in window that opens on first launch. If you closed it, click the bell icon in the menu bar
 2. Enter your site address (e.g. `your-site.atlassian.net`) in **Atlassian site**. Pasting a whole
    address starting with `https://` also works; only the host part is used
 3. Enter your Atlassian account e-mail and the API token you copied, then click **Sign In**

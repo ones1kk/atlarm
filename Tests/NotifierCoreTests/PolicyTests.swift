@@ -119,3 +119,13 @@ struct FeedErrorTests {
         #expect(FeedError(TestFailure()) == .unknown)
     }
 }
+
+@Suite("MainWindowPolicy")
+struct MainWindowPolicyTests {
+    @Test("Opens the window at launch only when no account is signed in")
+    func atLaunch() {
+        #expect(MainWindowPolicy.showsAtLaunch(accountCount: 0))
+        #expect(!MainWindowPolicy.showsAtLaunch(accountCount: 1))
+        #expect(!MainWindowPolicy.showsAtLaunch(accountCount: 3))
+    }
+}

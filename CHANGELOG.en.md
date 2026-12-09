@@ -21,6 +21,9 @@ Korean version: [CHANGELOG.md](CHANGELOG.md)
 - English and Korean user interface
 - App bundle script (`scripts/bundle.sh`) and DMG script (`scripts/make-dmg.sh`). The version comes from git tags
 - Accounts saved without a site show a "Site address needed" screen that asks to sign in again
+- A sign-in window opens at launch when no account is signed in, and opening the app again from Finder or Launchpad while it runs opens a window with the same content.
+  The app stays usable when the menu bar icon is hidden. Closing the window keeps the app running in the menu bar
+- Editing shortcuts such as Cmd+C and Cmd+V in text fields, and Cmd+W to close the window
 - Mentions and comments are recognized from the notification type fields before the message text, so this also works for accounts in other languages (the filter screen comes in Phase 2)
 
 ### Fixed
