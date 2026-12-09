@@ -4,7 +4,7 @@
 `docs/plan.md` section 2 and Appendix A.5. None of them is a captured API response.
 
 Replace them with anonymized real responses after Phase 0 (P0-6), following the
-anonymization rules in `docs/plan.md` section 9 ("익명화 규칙"). Keep using only
+P0-6 anonymization rules in `docs/plan.md` section 9. Keep using only
 `example.atlassian.net`, `example.com` and `user@example.com` for hosts and e-mails.
 
 | File | Operation | Notes |
