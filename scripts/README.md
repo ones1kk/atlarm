@@ -85,7 +85,7 @@ Plan task P1-15. Git tags `vX.Y.Z` (SemVer) are the source of the version.
 
 ```sh
 swift scripts/make-icon.swift [design] [output]
-swift scripts/make-icon.swift wordmark Support/AppIcon.png
+swift scripts/make-icon.swift letter Support/AppIcon.png
 ```
 
 Draws the app icon as a 1024 px PNG using Core Graphics paths only. SF Symbols may not be used in
@@ -97,8 +97,8 @@ app icons, and the icon must not contain Atlassian marks or resemble them. `desi
 | `monogram` | Bold "A" standing on a bell rim with a clapper, ringing, on a sunset orange square |
 | `alarm` | Red twin-bell alarm clock on a cream square |
 | `pulse` | Glowing dot sending out notification waves on a graphite square |
-| `letter` | White bold "A" on a flat near-black square |
-| `wordmark` | White bold "Atlarm" on a flat near-black square. **The committed icon** |
+| `letter` | White bold "A" on a flat near-black square. **The committed icon** |
+| `wordmark` | White bold "Atlarm" on a flat near-black square |
 
 `output` defaults to `Support/AppIcon.png`. The output is committed; rerun this only when the
 design changes. `bundle.sh` turns the PNG into `AppIcon.icns`.
