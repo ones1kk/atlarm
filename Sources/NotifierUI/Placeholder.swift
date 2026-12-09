@@ -1,1 +1,1 @@
-// Placeholder; replaced as the module grows.
+// SwiftUI screens are added in P1-9.
