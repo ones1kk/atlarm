@@ -10,6 +10,7 @@ Atlarm은 아직 초기 개발 단계다. 기능과 설치 방법이 바뀔 수 
 - Apple Silicon Mac. 배포하는 DMG는 arm64용으로만 빌드한다. Intel Mac에서는
   [소스에서 빌드](../README.md#소스에서-빌드)해야 한다
 - Atlassian Cloud 계정과 API token(아래 [API token 만들기](#api-token-만들기) 참고)
+- Atlassian 사이트 주소. 브라우저에서 Jira나 Confluence를 열었을 때 주소창의 `your-site.atlassian.net` 부분이다
 
 ## DMG로 설치
 
@@ -37,7 +38,7 @@ macOS가 개발자를 확인할 수 없다거나 악성 코드가 없는지 확�
 
 ## API token 만들기
 
-Atlarm은 Atlassian 계정 이메일과 API token으로 로그인한다.
+Atlarm은 Atlassian 사이트 주소, 계정 이메일, API token으로 로그인한다.
 
 1. <https://id.atlassian.com/manage-profile/security/api-tokens>에 로그인한다
 2. **Create API token**을 누른다. **Create API token with scopes**(scope 있는 토큰)는 고르지 않는다
@@ -52,8 +53,16 @@ scope 있는 토큰으로 알림 API가 동작하는지는 아직 확인하지 �
 ## 처음 로그인
 
 1. 메뉴 막대의 종 아이콘을 누른다
-2. Atlassian 계정 이메일과 위에서 복사한 API token을 넣고 **로그인**을 누른다
-3. 로그인이 끝나면 읽지 않은 알림 목록이 나온다
+2. **Atlassian 사이트**에 사이트 주소(예: `your-site.atlassian.net`)를 넣는다. `https://`로 시작하는 주소를 통째로 붙여
+   넣어도 주소 부분만 쓴다
+3. Atlassian 계정 이메일과 위에서 복사한 API token을 넣고 **로그인**을 누른다
+4. 로그인이 끝나면 읽지 않은 알림 목록이 나온다
+
+Atlarm은 알림을 항상 이 사이트로 지정해서 가져온다. 사이트를 지정하지 않으면 알림을 하나도 돌려주지 않는 Atlassian
+사이트가 있기 때문이다. "이 주소로 Atlassian 사이트를 찾지 못했습니다"가 뜨면 주소에 오타가 없는지 확인한다.
+
+이전 버전에서 로그인한 계정은 사이트 정보가 없어서 "사이트 주소가 필요함" 화면이 뜬다. **로그아웃**을 누르고
+사이트 주소를 넣어 다시 로그인한다.
 
 지금은 계정 하나만 쓸 수 있다. 토큰은 macOS 키체인에 저장하고, 계정 정보(이메일, 이름 등)는 앱 설정에 저장한다.
 

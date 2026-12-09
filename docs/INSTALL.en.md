@@ -10,6 +10,8 @@ Atlarm is in early development. Features and installation steps may change.
 - An Apple Silicon Mac. The DMG is built for arm64 only. On an Intel Mac,
   [build from source](../README.en.md#building-from-source)
 - An Atlassian Cloud account and an API token (see [Creating an API token](#creating-an-api-token))
+- The address of your Atlassian site: the `your-site.atlassian.net` part of the address bar when
+  you open Jira or Confluence in a browser
 
 ## Installing from the DMG
 
@@ -40,7 +42,7 @@ try opening the app once more and check again.
 
 ## Creating an API token
 
-Atlarm signs in with your Atlassian account e-mail and an API token.
+Atlarm signs in with your Atlassian site address, account e-mail and an API token.
 
 1. Sign in at <https://id.atlassian.com/manage-profile/security/api-tokens>
 2. Click **Create API token**. Do not choose **Create API token with scopes**
@@ -57,8 +59,17 @@ calendar helps.
 ## First sign-in
 
 1. Click the bell icon in the menu bar
-2. Enter your Atlassian account e-mail and the API token you copied, then click **Sign In**
-3. After signing in, your unread notifications are listed
+2. Enter your site address (e.g. `your-site.atlassian.net`) in **Atlassian site**. Pasting a whole
+   address starting with `https://` also works; only the host part is used
+3. Enter your Atlassian account e-mail and the API token you copied, then click **Sign In**
+4. After signing in, your unread notifications are listed
+
+Atlarm always fetches notifications for this site, because some Atlassian sites return no
+notifications at all when no site is given. If you see "Could not find an Atlassian site at this
+address", check the address for typos.
+
+Accounts signed in with an earlier version have no site and show a "Site address needed" screen.
+Click **Sign Out** and sign in again with your site address.
 
 Only one account is supported for now. The token is stored in the macOS Keychain; account details
 (e-mail, name and so on) are stored in the app's preferences.

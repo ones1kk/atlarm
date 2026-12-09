@@ -21,7 +21,7 @@ Available now:
 - Checks every 60 seconds, and right away after waking from sleep, unlocking the screen or
   reconnecting to the network
 - macOS notifications for new notifications
-- Sign in with an Atlassian account e-mail and API token. The token is stored in the macOS Keychain
+- Sign in with the Atlassian site address (`your-site.atlassian.net`), account e-mail and API token. The token is stored in the macOS Keychain
 - English and Korean user interface
 
 Planned:
@@ -38,6 +38,7 @@ See [CHANGELOG.en.md](CHANGELOG.en.md) for what has changed.
 
 - macOS 14 or later
 - Atlassian Cloud account and an [API token](https://id.atlassian.com/manage-profile/security/api-tokens)
+- The address of your Atlassian site (e.g. `your-site.atlassian.net`)
 
 ## Installation
 

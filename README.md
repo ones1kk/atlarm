@@ -20,7 +20,7 @@ Electron 기반 알림 앱을 대신할 가벼운 네이티브(Swift/SwiftUI) �
 - 알림을 누르면 브라우저에서 열고 읽음으로 표시. 행마다 읽음 버튼
 - 60초마다 새 알림 확인. 잠자기에서 깨어날 때, 화면 잠금을 풀 때, 네트워크가 돌아올 때 바로 확인
 - 새 알림이 오면 macOS 알림 표시
-- Atlassian 계정 이메일과 API token으로 로그인. 토큰은 macOS 키체인에 저장
+- Atlassian 사이트 주소(`your-site.atlassian.net`), 계정 이메일, API token으로 로그인. 토큰은 macOS 키체인에 저장
 - 한국어·영어 화면
 
 계획 중인 것:
@@ -37,6 +37,7 @@ Electron 기반 알림 앱을 대신할 가벼운 네이티브(Swift/SwiftUI) �
 
 - macOS 14 이상
 - Atlassian Cloud 계정과 [API token](https://id.atlassian.com/manage-profile/security/api-tokens)
+- 알림을 받을 Atlassian 사이트 주소(예: `your-site.atlassian.net`)
 
 ## 설치
 
