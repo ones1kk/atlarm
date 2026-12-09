@@ -647,15 +647,19 @@ TS5=""
 step_ran notifications-all-routed && TS5=$(latest_timestamp "$OUT/notifications-all-routed.json")
 G3_STATUS=MANUAL
 G3_REASON="compare the step 3 latest, $(ts_describe "$TS3"), with the latest notification at $WEB_NOTIFICATIONS_URL"
-if [ -z "$TS3" ]; then
+if [ -z "$TS3" ] && [ -n "$TS5" ]; then
+    # The unscoped fetch is empty but the routed one is not: this tenant needs routing.
+    G3_STATUS=FAIL
+    G3_REASON="step 3 (unscoped) returned no notifications but step 5 (with collabContextRoutingAri) did, latest $(ts_describe "$TS5") -> this tenant only answers routed calls"
+elif [ -z "$TS3" ]; then
     G3_STATUS=SKIP
-    G3_REASON="nothing to compare: the step 3 response has no notifications"
+    G3_REASON="nothing to compare: neither step 3 nor step 5 returned notifications"
 elif [ -n "$TS5" ]; then
     e3=$(ts_epoch "$TS3")
     e5=$(ts_epoch "$TS5")
     if [ -n "$e3" ] && [ -n "$e5" ] && [ "$e5" -gt "$e3" ]; then
         G3_STATUS=FAIL
-        G3_REASON="step 5 (with collabContextRoutingAri) is newer than step 3 -> put P1-14 into Phase 1"
+        G3_REASON="step 5 (with collabContextRoutingAri) is newer than step 3 -> this tenant only answers routed calls"
     fi
 fi
 if [ "$G3_STATUS" = MANUAL ] && [ -t 0 ]; then

@@ -169,10 +169,12 @@ At the end, G1 to G5 are printed as `PASS` / `FAIL` / `SKIP` (not checked in thi
 | G4 | Do read and unread actions work | Both mutations return HTTP 200 with no `errors`, and the notification leaves and comes back on refetch | `--write` |
 | G5 | Were rate limit and language details collected | Response headers, notification messages and `content.type` were recorded | Every run |
 
-- G3: if step 5 (with `collabContextRoutingAri`) is newer than step 3, it is `FAIL` automatically
-  (P1-14 goes into Phase 1). Otherwise the script shows the time and message of the latest
+- G3: it is `FAIL` automatically when step 3 (unscoped) returns no notifications but step 5 (with
+  `collabContextRoutingAri`) does, or when step 5 is newer than step 3. `SKIP` only when neither
+  returns notifications. Otherwise the script shows the time and message of the latest
   notification from step 3 and asks whether it matches the web view. Pressing Enter leaves it as
-  `MANUAL`
+  `MANUAL`. The app always sends `collabContextRoutingAri`, so a `FAIL` here is expected on
+  affected tenants and is not a blocker
 - G5: the reason line lists how many messages contain non-ASCII characters, how many match the
   English engagement rules (` mentioned `, ` replied `, ` reacted ... to your `), and the names of
   rate-limit-related headers. Check the message language yourself by opening `messages.txt`
